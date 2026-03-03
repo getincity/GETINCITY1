@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GIC Broadband – Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root {
+  --p1:#7c3aed;--p2:#4f46e5;--p3:#06b6d4;--acc:#a855f7;
+  --glow:rgba(124,58,237,0.4);--bg:#080812;--bg2:#0d0d1e;--bg3:#12122a;
+  --glass:rgba(255,255,255,0.05);--glass-border:rgba(255,255,255,0.1);
+  --text:#f1f5f9;--text2:#94a3b8;--card:rgba(15,15,35,0.85);
+  --success:#10b981;--danger:#ef4444;--warn:#f59e0b;--radius:16px;
+  --sidebar:260px;
+}
+[data-theme="light"]{
+  --bg:#f0f0ff;--bg2:#e8e8ff;--bg3:#dcdcff;--text:#1e1b4b;--text2:#4c4f69;
+  --card:rgba(255,255,255,0.85);--glass:rgba(255,255,255,0.6);--glass-border:rgba(124,58,237,0.2);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--p1);border-radius:3px}
+
+/* ── LOGIN SCREEN ── */
+#loginScreen{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem}
+#loginScreen::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(124,58,237,0.25),transparent 70%);pointer-events:none}
+.login-card{background:var(--bg2);border:1px solid var(--glass-border);border-radius:24px;padding:2.5rem;width:100%;max-width:420px;position:relative;z-index:1}
+.login-logo{font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,var(--p3),var(--acc));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:'Space Mono',monospace;text-align:center;margin-bottom:0.4rem}
+.login-sub{text-align:center;color:var(--text2);font-size:0.85rem;margin-bottom:2rem}
+.login-field{margin-bottom:1rem}
+.login-field label{display:block;font-size:0.82rem;font-weight:600;color:var(--text2);margin-bottom:0.4rem}
+.login-field input{width:100%;background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;padding:0.75rem 1rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.95rem;outline:none;transition:border-color 0.3s}
+.login-field input:focus{border-color:var(--acc)}
+.login-btn{width:100%;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:none;padding:0.9rem;border-radius:50px;font-weight:700;cursor:pointer;font-size:1rem;font-family:'Outfit',sans-serif;transition:all 0.3s;margin-top:0.5rem}
+.login-btn:hover{box-shadow:0 8px 25px var(--glow)}
+.login-btn:disabled{opacity:0.6;cursor:not-allowed}
+.login-err{color:var(--danger);font-size:0.82rem;padding:0.6rem 1rem;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:8px;margin-bottom:1rem;display:none}
+.login-hint{text-align:center;font-size:0.78rem;color:var(--text2);margin-top:1rem}
+.login-hint a{color:var(--acc)}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar);background:var(--bg2);border-right:1px solid var(--glass-border);position:fixed;top:0;left:0;height:100vh;display:flex;flex-direction:column;z-index:200;transition:transform 0.3s;overflow-y:auto}
+.sidebar-logo{padding:1.5rem 1.5rem 1rem;border-bottom:1px solid var(--glass-border)}
+.sidebar-logo .logo-text{font-size:1.3rem;font-weight:800;background:linear-gradient(135deg,var(--p3),var(--acc));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:'Space Mono',monospace}
+.sidebar-logo .logo-sub{font-size:0.7rem;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-top:0.2rem}
+.nav-menu{padding:1rem 0;flex:1}
+.nav-item{display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1.5rem;color:var(--text2);cursor:pointer;transition:all 0.3s;border-left:3px solid transparent;font-size:0.9rem;font-weight:500;user-select:none}
+.nav-item:hover{color:var(--text);background:var(--glass);border-left-color:var(--p3)}
+.nav-item.active{color:var(--acc);background:rgba(168,85,247,0.1);border-left-color:var(--acc)}
+.nav-item i{width:18px;text-align:center}
+.nav-divider{height:1px;background:var(--glass-border);margin:0.5rem 1.5rem}
+.nav-item.logout{color:var(--danger);margin-top:auto}
+.nav-item.logout:hover{background:rgba(239,68,68,0.1);border-left-color:var(--danger)}
+.sidebar-footer{padding:1rem 1.5rem;border-top:1px solid var(--glass-border)}
+.admin-info{display:flex;align-items:center;gap:0.75rem}
+.admin-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;flex-shrink:0}
+.admin-name{font-size:0.85rem;font-weight:600}
+.admin-role{font-size:0.72rem;color:var(--text2)}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--glass-border);padding:0.9rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-left{display:flex;align-items:center;gap:1rem}
+.page-title{font-size:1.2rem;font-weight:700}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px}
+.hamburger span{width:22px;height:2px;background:var(--text);border-radius:2px}
+.topbar-right{display:flex;align-items:center;gap:1rem}
+.topbar-date{font-size:0.8rem;color:var(--text2);font-family:'Space Mono',monospace}
+.theme-toggle{background:var(--glass);border:1px solid var(--glass-border);color:var(--text);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:0.9rem;display:flex;align-items:center;justify-content:center;transition:all 0.3s}
+.theme-toggle:hover{background:var(--p1)}
+
+/* ── CONTENT ── */
+.content{padding:2rem;flex:1}
+.page{display:none}
+.page.active{display:block}
+
+/* ── WIDGETS ── */
+.widgets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.25rem;margin-bottom:2rem}
+.widget{background:var(--card);border:1px solid var(--glass-border);border-radius:var(--radius);padding:1.5rem;position:relative;overflow:hidden;transition:transform 0.3s,box-shadow 0.3s;backdrop-filter:blur(10px)}
+.widget:hover{transform:translateY(-3px);box-shadow:0 15px 40px rgba(0,0,0,0.3)}
+.widget::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,58,237,0.05),rgba(6,182,212,0.03));pointer-events:none}
+.widget-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1rem}
+.widget-icon.purple{background:rgba(124,58,237,0.2);color:var(--acc)}
+.widget-icon.cyan{background:rgba(6,182,212,0.2);color:var(--p3)}
+.widget-icon.green{background:rgba(16,185,129,0.2);color:var(--success)}
+.widget-icon.yellow{background:rgba(245,158,11,0.2);color:var(--warn)}
+.widget-num{font-size:2.2rem;font-weight:800;font-family:'Space Mono',monospace;background:linear-gradient(135deg,var(--p3),var(--acc));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.widget-label{font-size:0.8rem;color:var(--text2);margin-top:0.3rem;font-weight:500}
+
+/* ── SECTION HEADER ── */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem}
+.sec-hdr h3{font-size:1.1rem;font-weight:700}
+.btn{padding:0.55rem 1.2rem;border-radius:50px;border:none;font-family:'Outfit',sans-serif;font-weight:600;cursor:pointer;font-size:0.85rem;transition:all 0.3s;display:inline-flex;align-items:center;gap:0.4rem}
+.btn-primary{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}
+.btn-primary:hover{box-shadow:0 8px 25px var(--glow);transform:translateY(-1px)}
+.btn-sm{padding:0.35rem 0.8rem;font-size:0.78rem}
+.btn-danger{background:rgba(239,68,68,0.15);color:var(--danger);border:1px solid rgba(239,68,68,0.3)}
+.btn-danger:hover{background:rgba(239,68,68,0.25)}
+.btn-success{background:rgba(16,185,129,0.15);color:var(--success);border:1px solid rgba(16,185,129,0.3)}
+.btn-success:hover{background:rgba(16,185,129,0.25)}
+.btn-outline{background:var(--glass);color:var(--text2);border:1px solid var(--glass-border)}
+.btn-outline:hover{color:var(--text);background:rgba(255,255,255,0.08)}
+.btn-warn{background:rgba(245,158,11,0.15);color:var(--warn);border:1px solid rgba(245,158,11,0.3)}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;border-radius:var(--radius)}
+table{width:100%;border-collapse:collapse;background:var(--card);backdrop-filter:blur(10px)}
+table th{background:rgba(124,58,237,0.15);color:var(--text2);font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;padding:0.8rem 1rem;text-align:left;white-space:nowrap}
+table td{padding:0.8rem 1rem;border-bottom:1px solid var(--glass-border);font-size:0.87rem;vertical-align:middle}
+table tr:last-child td{border-bottom:none}
+table tr:hover td{background:rgba(124,58,237,0.04)}
+.badge{display:inline-flex;align-items:center;gap:0.3rem;padding:0.2rem 0.65rem;border-radius:50px;font-size:0.72rem;font-weight:700}
+.badge-pending{background:rgba(245,158,11,0.15);color:var(--warn);border:1px solid rgba(245,158,11,0.3)}
+.badge-active{background:rgba(16,185,129,0.15);color:var(--success);border:1px solid rgba(16,185,129,0.3)}
+.badge-done{background:rgba(6,182,212,0.15);color:var(--p3);border:1px solid rgba(6,182,212,0.3)}
+.badge-scheduled{background:rgba(168,85,247,0.15);color:var(--acc);border:1px solid rgba(168,85,247,0.3)}
+.actions{display:flex;gap:0.4rem;flex-wrap:wrap}
+
+/* ── SEARCH ── */
+.search-wrap{display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem}
+.search-input{background:var(--glass);border:1px solid var(--glass-border);border-radius:50px;padding:0.5rem 1rem 0.5rem 2.4rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.88rem;outline:none;transition:border-color 0.3s;min-width:220px}
+.search-input:focus{border-color:var(--acc)}
+.search-wrap-inner{position:relative;flex:1;min-width:220px}
+.search-wrap-inner i{position:absolute;left:0.85rem;top:50%;transform:translateY(-50%);color:var(--text2);font-size:0.85rem}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:999;display:none;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--glass-border);border-radius:24px;padding:2rem;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;position:relative}
+.modal h3{font-size:1.2rem;font-weight:700;margin-bottom:1.5rem}
+.modal-close{position:absolute;top:1.25rem;right:1.25rem;background:var(--glass);border:1px solid var(--glass-border);color:var(--text2);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.3s;font-size:0.85rem}
+.modal-close:hover{background:rgba(239,68,68,0.2);color:var(--danger)}
+.form-group{margin-bottom:1.1rem}
+.form-group label{display:block;font-size:0.82rem;font-weight:600;color:var(--text2);margin-bottom:0.4rem}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);border-radius:10px;padding:0.7rem 0.9rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.3s;resize:none}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--acc)}
+.form-group select option{background:var(--bg2)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+.modal-footer{display:flex;gap:0.75rem;justify-content:flex-end;margin-top:1.5rem;flex-wrap:wrap}
+
+/* ── INVOICE ── */
+.inv-sheet{background:#fff;color:#1a1a2e;width:100%;padding:2.5rem;font-family:'Outfit',sans-serif;font-size:14px}
+.inv-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:3px solid #7c3aed}
+.inv-logo-text{font-size:1.8rem;font-weight:900;color:#7c3aed;font-family:'Space Mono',monospace}
+.inv-company-detail{font-size:11px;color:#666;line-height:1.6;margin-top:0.3rem}
+.inv-title{font-size:1.8rem;font-weight:800;color:#4f46e5;letter-spacing:2px}
+.inv-num{font-size:0.85rem;color:#888;margin-top:0.2rem}
+.inv-meta{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem}
+.inv-meta-block h4{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#7c3aed;margin-bottom:0.5rem}
+.inv-meta-block p{font-size:0.88rem;color:#333;line-height:1.6}
+.inv-table{width:100%;border-collapse:collapse;margin-bottom:2rem}
+.inv-table th{background:#7c3aed;color:#fff;padding:0.7rem 1rem;text-align:left;font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+.inv-table td{padding:0.7rem 1rem;border-bottom:1px solid #e5e7eb;font-size:0.88rem}
+.inv-total-row{display:flex;justify-content:flex-end;margin-bottom:1.5rem}
+.inv-total-box{background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;border-radius:12px;padding:1rem 1.5rem;min-width:200px;text-align:right}
+.inv-total-label{font-size:0.8rem;opacity:0.8;margin-bottom:0.2rem}
+.inv-total-amount{font-size:1.8rem;font-weight:800;font-family:'Space Mono',monospace}
+.inv-footer{border-top:2px solid #e5e7eb;padding-top:1.5rem;display:flex;justify-content:space-between;align-items:flex-end}
+.inv-sig-line{width:150px;border-top:1px solid #333;margin-bottom:0.3rem}
+.inv-sig-name{font-size:0.8rem;font-weight:600;color:#333}
+.inv-stamp{width:70px;height:70px;border:3px solid #10b981;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#10b981;font-size:0.65rem;font-weight:700;text-align:center;text-transform:uppercase;letter-spacing:1px}
+.inv-note{font-size:0.72rem;color:#999;text-align:center;margin-top:1rem;font-style:italic}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:3rem;color:var(--text2)}
+.empty i{font-size:3rem;margin-bottom:1rem;opacity:0.3;display:block}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--bg2);border:1px solid var(--glass-border);border-radius:12px;padding:0.85rem 1.25rem;z-index:9999;font-size:0.875rem;font-weight:600;display:flex;align-items:center;gap:0.5rem;box-shadow:0 10px 40px rgba(0,0,0,0.4);transform:translateY(100px);opacity:0;transition:all 0.4s;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:rgba(16,185,129,0.4);color:var(--success)}
+.toast.error{border-color:rgba(239,68,68,0.4);color:var(--danger)}
+
+/* ── LOADING SPINNER ── */
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-row td{text-align:center;padding:2rem;color:var(--text2)}
+
+/* ── SIDEBAR OVERLAY (mobile) ── */
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:199;display:none}
+.sidebar-overlay.open{display:block}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .hamburger{display:flex}
+  .widgets{grid-template-columns:1fr 1fr}
+  .form-row{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .widgets{grid-template-columns:1fr}
+  .content{padding:1rem}
+  .topbar{padding:0.75rem 1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ════ LOGIN SCREEN ════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">GIC</div>
+    <div class="login-sub">Admin Panel · Secure Login</div>
+    <div class="login-err" id="loginErr"></div>
+    <div class="login-field"><label>Email</label><input type="email" id="l_email" value="admin@getincity.com" autocomplete="email"></div>
+    <div class="login-field"><label>Password</label><input type="password" id="l_pass" placeholder="Enter password" autocomplete="current-password"></div>
+    <button class="login-btn" id="loginBtn" onclick="doAdminLogin()"><i class="fas fa-right-to-bracket"></i> Sign In to Dashboard</button>
+    <div class="login-hint">Username: admin · Password: gic@99<br><a href="index.html">← Back to Website</a></div>
+  </div>
+</div>
+
+<!-- ════ APP SHELL ════ -->
+<div id="appShell" style="display:none;width:100%;display:none">
+
+<!-- SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">GIC</div>
+    <div class="logo-sub">Admin Panel</div>
+  </div>
+  <nav class="nav-menu">
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><i class="fas fa-gauge"></i> Dashboard</div>
+    <div class="nav-item" onclick="showPage('customers',this)"><i class="fas fa-users"></i> Customers</div>
+    <div class="nav-item" onclick="showPage('installations',this)"><i class="fas fa-tools"></i> Installations</div>
+    <div class="nav-divider"></div>
+    <div class="nav-item" onclick="showPage('generate-invoice',this)"><i class="fas fa-file-invoice"></i> Generate Invoice</div>
+    <div class="nav-item" onclick="showPage('invoice-history',this)"><i class="fas fa-clock-rotate-left"></i> Invoice History</div>
+    <div class="nav-divider"></div>
+    <div class="nav-item" onclick="showPage('settings',this)"><i class="fas fa-gear"></i> Settings</div>
+    <div class="nav-item logout" onclick="doLogout()"><i class="fas fa-right-from-bracket"></i> Logout</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-info">
+      <div class="admin-avatar">A</div>
+      <div><div class="admin-name">Administrator</div><div class="admin-role" id="adminRoleLabel">admin@getincity.com</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="hamburger" onclick="openSidebar()"><span></span><span></span><span></span></div>
+      <div class="page-title" id="pageTitle">Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-date" id="topbarDate"></div>
+      <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn"><i class="fas fa-moon"></i></button>
+      <a href="index.html" style="color:var(--text2);font-size:.82rem;text-decoration:none;display:flex;align-items:center;gap:.3rem"><i class="fas fa-external-link"></i> Site</a>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ─── DASHBOARD ─── -->
+    <div class="page active" id="page-dashboard">
+      <div class="widgets" id="widgetsRow">
+        <div class="widget"><div class="widget-icon purple"><i class="fas fa-users"></i></div><div class="widget-num" id="wTotalCustomers">—</div><div class="widget-label">Total Customers</div></div>
+        <div class="widget"><div class="widget-icon yellow"><i class="fas fa-tools"></i></div><div class="widget-num" id="wPending">—</div><div class="widget-label">Pending Installs</div></div>
+        <div class="widget"><div class="widget-icon cyan"><i class="fas fa-file-invoice"></i></div><div class="widget-num" id="wInvoices">—</div><div class="widget-label">Total Invoices</div></div>
+        <div class="widget"><div class="widget-icon green"><i class="fas fa-star"></i></div><div class="widget-num" id="wLeads">—</div><div class="widget-label">New Leads Today</div></div>
+      </div>
+      <div class="sec-hdr"><h3><i class="fas fa-bell" style="color:var(--warn);margin-right:.4rem"></i>Recent Installation Requests</h3><button class="btn btn-outline btn-sm" onclick="showPage('installations',null)">View All</button></div>
+      <div class="table-wrap"><table id="dashRecentTable">
+        <thead><tr><th>Name</th><th>Phone</th><th>Plan</th><th>Pincode</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody id="dashRecentBody"><tr class="loading-row"><td colspan="6"><div class="spin"></div> Loading…</td></tr></tbody>
+      </table></div>
+    </div>
+
+    <!-- ─── CUSTOMERS ─── -->
+    <div class="page" id="page-customers">
+      <div class="sec-hdr">
+        <h3>Customer Management</h3>
+        <button class="btn btn-primary" onclick="openAddCustomer()"><i class="fas fa-plus"></i> Add Customer</button>
+      </div>
+      <div class="search-wrap">
+        <div class="search-wrap-inner">
+          <i class="fas fa-search"></i>
+          <input type="text" class="search-input" placeholder="Search by name, phone, pincode…" oninput="renderCustomers(this.value)">
+        </div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Plan</th><th>Pincode</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="customersBody"><tr class="loading-row"><td colspan="8"><div class="spin"></div> Loading…</td></tr></tbody>
+      </table></div>
+    </div>
+
+    <!-- ─── INSTALLATIONS ─── -->
+    <div class="page" id="page-installations">
+      <div class="sec-hdr">
+        <h3>Installation Requests</h3>
+        <button class="btn btn-outline btn-sm" onclick="loadInstallations()"><i class="fas fa-refresh"></i> Refresh</button>
+      </div>
+      <div class="search-wrap">
+        <div class="search-wrap-inner">
+          <i class="fas fa-search"></i>
+          <input type="text" class="search-input" placeholder="Search requests…" oninput="renderInstallations(this.value)">
+        </div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Address</th><th>Plan</th><th>Pincode</th><th>Received</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="installationsBody"><tr class="loading-row"><td colspan="9"><div class="spin"></div> Loading…</td></tr></tbody>
+      </table></div>
+    </div>
+
+    <!-- ─── GENERATE INVOICE ─── -->
+    <div class="page" id="page-generate-invoice">
+      <div class="sec-hdr"><h3>Generate New Invoice</h3></div>
+      <div style="background:var(--card);border:1px solid var(--glass-border);border-radius:var(--radius);padding:2rem;backdrop-filter:blur(10px);max-width:700px">
+        <div class="form-row">
+          <div class="form-group"><label>Customer Name *</label><input type="text" id="inv_name" placeholder="Full name"></div>
+          <div class="form-group"><label>Phone *</label><input type="text" id="inv_phone" placeholder="+91 XXXXX XXXXX"></div>
+        </div>
+        <div class="form-group"><label>Address *</label><input type="text" id="inv_address" placeholder="Full address"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Pincode</label><input type="text" id="inv_pincode" placeholder="431001" maxlength="6"></div>
+          <div class="form-group"><label>Activation Date</label><input type="date" id="inv_date"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Plan Name *</label>
+            <select id="inv_plan">
+              <option value="">Select plan</option>
+              <option value="40 Mbps – ₹499">40 Mbps – ₹499/mo</option>
+              <option value="75 Mbps – ₹699">75 Mbps – ₹699/mo</option>
+              <option value="150 Mbps – ₹899 (Popular)">150 Mbps – ₹899/mo (Popular)</option>
+              <option value="300 Mbps – ₹1199">300 Mbps – ₹1199/mo</option>
+              <option value="500 Mbps – ₹1499">500 Mbps – ₹1499/mo</option>
+              <option value="1 Gbps – ₹1999">1 Gbps – ₹1999/mo</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Billing Cycle</label>
+            <select id="inv_cycle">
+              <option value="Monthly">Monthly (1 Month)</option>
+              <option value="Quarterly">Quarterly (3 Months)</option>
+              <option value="Half-Yearly">Half-Yearly (6 Months)</option>
+              <option value="Yearly">Yearly (12 Months)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:0.5rem">
+          <button class="btn btn-primary" onclick="generateInvoice()"><i class="fas fa-file-invoice"></i> Generate Invoice</button>
+          <button class="btn btn-outline" onclick="clearInvoiceForm()"><i class="fas fa-rotate"></i> Clear</button>
+        </div>
+      </div>
+      <div id="invoicePreviewWrap" style="display:none;margin-top:2rem">
+        <div class="sec-hdr">
+          <h3>Invoice Preview</h3>
+          <div style="display:flex;gap:0.5rem">
+            <button class="btn btn-primary btn-sm" onclick="downloadInvoice()"><i class="fas fa-download"></i> Download PDF</button>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('invoicePreviewWrap').style.display='none'"><i class="fas fa-times"></i> Close</button>
+          </div>
+        </div>
+        <div style="background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.4)">
+          <div id="invoiceContent"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── INVOICE HISTORY ─── -->
+    <div class="page" id="page-invoice-history">
+      <div class="sec-hdr"><h3>Invoice History</h3></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Invoice No</th><th>Customer</th><th>Date</th><th>Plan</th><th>Cycle</th><th>Amount</th><th>Actions</th></tr></thead>
+        <tbody id="invoiceHistoryBody"><tr class="loading-row"><td colspan="7"><div class="spin"></div> Loading…</td></tr></tbody>
+      </table></div>
+    </div>
+
+    <!-- ─── SETTINGS ─── -->
+    <div class="page" id="page-settings">
+      <div class="sec-hdr"><h3>Settings</h3></div>
+      <div style="background:var(--card);border:1px solid var(--glass-border);border-radius:var(--radius);padding:2rem;max-width:500px;backdrop-filter:blur(10px)">
+        <h4 style="margin-bottom:1rem;color:var(--text2);font-size:0.85rem;text-transform:uppercase;letter-spacing:1px">Admin Account</h4>
+        <div style="font-size:.87rem;color:var(--text2);margin-bottom:1.5rem;line-height:1.7">
+          Logged in as: <strong style="color:var(--text)" id="settingsEmail">—</strong><br>
+          To change your password, use the Firebase Console or update via Firebase Auth.
+        </div>
+        <h4 style="margin-bottom:1rem;color:var(--text2);font-size:0.85rem;text-transform:uppercase;letter-spacing:1px">Appearance</h4>
+        <button class="btn btn-outline" onclick="toggleTheme()"><i class="fas fa-circle-half-stroke"></i> Toggle Light/Dark Mode</button>
+        <div class="nav-divider" style="margin:1.5rem 0"></div>
+        <h4 style="margin-bottom:1rem;color:var(--text2);font-size:0.85rem;text-transform:uppercase;letter-spacing:1px">Deployment Notes</h4>
+        <div style="font-size:.83rem;color:var(--text2);line-height:1.8;background:rgba(124,58,237,0.08);padding:1rem;border-radius:10px;border:1px solid rgba(124,58,237,0.2)">
+          ✅ All data saved to <strong>Firebase Firestore</strong><br>
+          ✅ Admin login via <strong>Firebase Auth</strong><br>
+          ✅ Installation requests from website → Firestore<br>
+          ✅ Customers CRUD → Firestore<br>
+          ✅ Invoices → Firestore<br>
+          📱 Mobile app: see <strong>admin-app.html</strong>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+</div><!-- /appShell -->
+
+<!-- ── CUSTOMER MODAL ── -->
+<div class="modal-overlay" id="customerModal">
+  <div class="modal">
+    <div class="modal-close" onclick="closeModal('customerModal')"><i class="fas fa-times"></i></div>
+    <h3 id="customerModalTitle">Add Customer</h3>
+    <input type="hidden" id="editCustomerId">
+    <div class="form-row">
+      <div class="form-group"><label>Full Name *</label><input type="text" id="cm_name" placeholder="Full name"></div>
+      <div class="form-group"><label>Phone *</label><input type="text" id="cm_phone" placeholder="+91 XXXXX XXXXX" maxlength="13"></div>
+    </div>
+    <div class="form-group"><label>Full Address *</label><textarea id="cm_address" rows="2" placeholder="House/Flat, Street, Area…"></textarea></div>
+    <div class="form-row">
+      <div class="form-group"><label>Landmark</label><input type="text" id="cm_landmark" placeholder="Near…"></div>
+      <div class="form-group"><label>Pincode *</label><input type="text" id="cm_pincode" placeholder="431001" maxlength="6"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Plan *</label>
+        <select id="cm_plan">
+          <option value="">Select plan</option>
+          <option>40 Mbps – ₹499</option><option>75 Mbps – ₹699</option>
+          <option>150 Mbps – ₹899 (Popular)</option><option>300 Mbps – ₹1199</option>
+          <option>500 Mbps – ₹1499</option><option>1 Gbps – ₹1999</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Connection Date</label><input type="date" id="cm_date"></div>
+    </div>
+    <div class="form-group"><label>Status</label>
+      <select id="cm_status">
+        <option value="Pending">Pending</option><option value="Active">Active</option>
+        <option value="Scheduled">Scheduled</option><option value="Completed">Completed</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('customerModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCustomer()"><i class="fas fa-check"></i> Save Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── VIEW INVOICE MODAL ── -->
+<div class="modal-overlay" id="viewInvModal">
+  <div class="modal" style="max-width:750px">
+    <div class="modal-close" onclick="closeModal('viewInvModal')"><i class="fas fa-times"></i></div>
+    <h3>Invoice Details</h3>
+    <div id="viewInvContent"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('viewInvModal')">Close</button>
+      <button class="btn btn-primary" id="viewInvDownloadBtn"><i class="fas fa-download"></i> Download PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ════ FIREBASE + DASHBOARD LOGIC ════ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {
+  getFirestore, collection, doc,
+  addDoc, setDoc, updateDoc, deleteDoc,
+  getDocs, getDoc, query, orderBy, limit,
+  where, onSnapshot, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ── CONFIG ─────────────────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyAsloVpyi_BGbsyCaJMsC5wgdr6OP2lnCc",
+  authDomain: "getincity-broadband.firebaseapp.com",
+  projectId: "getincity-broadband",
+  storageBucket: "getincity-broadband.firebasestorage.app",
+  messagingSenderId: "229100419221",
+  appId: "1:229100419221:web:d2a7419ed86935b878c39c"
+};
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+const ADMIN_EMAIL = "admin@getincity.com";
+
+// ── GLOBAL CACHE ───────────────────────────────────────────
+let customers = [], installations = [], invoices = [];
+let unsubCust = null, unsubInst = null;
+
+// ── AUTH STATE ─────────────────────────────────────────────
+onAuthStateChanged(auth, user => {
+  if (user && user.email === ADMIN_EMAIL) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appShell').style.display = 'flex';
+    document.getElementById('adminRoleLabel').textContent = user.email;
+    document.getElementById('settingsEmail').textContent = user.email;
+    initApp();
+  } else if (user) {
+    // non-admin got in somehow – sign out
+    signOut(auth);
+  }
+});
+
+// ── ADMIN LOGIN ────────────────────────────────────────────
+window.doAdminLogin = async function() {
+  const email = document.getElementById('l_email').value.trim();
+  const pass  = document.getElementById('l_pass').value;
+  const btn   = document.getElementById('loginBtn');
+  const err   = document.getElementById('loginErr');
+  if (!email || !pass) { err.style.display='block'; err.textContent='Please enter email and password.'; return; }
+  if (email !== ADMIN_EMAIL) { err.style.display='block'; err.textContent='Access denied. Admin credentials only.'; return; }
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Signing in…';
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+    // onAuthStateChanged handles UI transition
+  } catch(e) {
+    const msgs = {'auth/wrong-password':'Wrong password.','auth/user-not-found':'No admin account found. Create in Firebase Console.','auth/invalid-credential':'Wrong email or password.','auth/too-many-requests':'Too many attempts. Try again later.'};
+    err.style.display = 'block';
+    err.textContent = msgs[e.code] || e.message;
+    btn.disabled = false; btn.innerHTML = '<i class="fas fa-right-to-bracket"></i> Sign In to Dashboard';
+  }
+};
+document.getElementById('l_pass').addEventListener('keydown', e => { if(e.key==='Enter') window.doAdminLogin(); });
+
+// ── LOGOUT ─────────────────────────────────────────────────
+window.doLogout = async function() {
+  if (unsubCust) unsubCust(); if (unsubInst) unsubInst();
+  await signOut(auth);
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  showToast('Logged out', 'error');
+};
+
+// ── INIT APP ───────────────────────────────────────────────
+function initApp() {
+  document.getElementById('topbarDate').textContent = new Date().toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+  document.getElementById('inv_date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('cm_date').value  = new Date().toISOString().split('T')[0];
+  applyTheme(localStorage.getItem('gicAdminTheme') || 'dark');
+  // Real-time listeners
+  unsubInst = onSnapshot(
+    query(collection(db,'installations'), orderBy('createdAt','desc'), limit(100)),
+    snap => {
+      installations = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+      refreshDashboard();
+      if (document.getElementById('page-installations').classList.contains('active')) renderInstallations();
+    },
+    () => { loadInstallations(); }
+  );
+  unsubCust = onSnapshot(
+    query(collection(db,'customers'), orderBy('createdAt','desc'), limit(200)),
+    snap => {
+      customers = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+      refreshDashboard();
+      if (document.getElementById('page-customers').classList.contains('active')) renderCustomers();
+    },
+    () => { loadCustomers(); }
+  );
+  loadInvoices();
+}
+
+// ── THEME ──────────────────────────────────────────────────
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.innerHTML = t==='light'?'<i class="fas fa-sun"></i>':'<i class="fas fa-moon"></i>';
+  localStorage.setItem('gicAdminTheme', t);
+}
+window.toggleTheme = () => applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+
+// ── NAV ────────────────────────────────────────────────────
+const pageTitles = {'dashboard':'Dashboard','customers':'Customers','installations':'Installations','generate-invoice':'Generate Invoice','invoice-history':'Invoice History','settings':'Settings'};
+window.showPage = function(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('pageTitle').textContent = pageTitles[id]||id;
+  closeSidebar();
+  if (id==='dashboard')       refreshDashboard();
+  if (id==='customers')       renderCustomers();
+  if (id==='installations')   renderInstallations();
+  if (id==='invoice-history') renderInvoiceHistory();
+};
+window.openSidebar  = () => { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('open'); };
+window.closeSidebar = () => { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('open'); };
+window.openModal    = (id) => document.getElementById(id).classList.add('open');
+window.closeModal   = (id) => document.getElementById(id).classList.remove('open');
+
+// ── TOAST ──────────────────────────────────────────────────
+let toastTimer;
+window.showToast = function(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.innerHTML = `<i class="fas fa-${type==='success'?'circle-check':'circle-exclamation'}"></i> ${msg}`;
+  t.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+};
+function showToast(msg, type='success') { window.showToast(msg, type); }
+
+// ── DASHBOARD ─────────────────────────────────────────────
+async function refreshDashboard() {
+  const today = new Date().toISOString().split('T')[0];
+  const pending = installations.filter(i => i.status==='Pending').length;
+  const leadsToday = installations.filter(i => (i.date||'').startsWith(today)).length;
+  document.getElementById('wTotalCustomers').textContent = customers.length;
+  document.getElementById('wPending').textContent        = pending;
+  document.getElementById('wInvoices').textContent       = invoices.length;
+  document.getElementById('wLeads').textContent          = leadsToday;
+  const tbody = document.getElementById('dashRecentBody');
+  const recent = installations.slice(0,8);
+  if (!recent.length) { tbody.innerHTML = '<tr><td colspan="6"><div class="empty"><i class="fas fa-inbox"></i><p>No requests yet</p></div></td></tr>'; return; }
+  tbody.innerHTML = recent.map(r=>`
+    <tr>
+      <td><strong>${esc(r.name)}</strong></td>
+      <td>${esc(r.phone)}</td>
+      <td>${esc(r.plan||'—')}</td>
+      <td>${esc(r.pincode)}</td>
+      <td style="font-size:.8rem">${esc(r.date||'')}</td>
+      <td><span class="badge badge-${statusClass(r.status)}">${r.status||'Pending'}</span></td>
+    </tr>`).join('');
+}
+
+// ── CUSTOMERS ─────────────────────────────────────────────
+async function loadCustomers() {
+  try {
+    const snap = await getDocs(query(collection(db,'customers'), orderBy('createdAt','desc')));
+    customers = snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderCustomers();
+  } catch(e) { showToast('Error loading customers','error'); }
+}
+function renderCustomers(search='') {
+  let list = search ? customers.filter(c=>(c.name||'').toLowerCase().includes(search.toLowerCase())||(c.phone||'').includes(search)||(c.pincode||'').includes(search)) : customers;
+  const tbody = document.getElementById('customersBody');
+  if (!list.length) { tbody.innerHTML = '<tr><td colspan="8"><div class="empty"><i class="fas fa-users"></i><p>No customers found</p></div></td></tr>'; return; }
+  tbody.innerHTML = list.map((c,i)=>`
+    <tr>
+      <td style="color:var(--text2);font-size:.78rem">${i+1}</td>
+      <td><strong>${esc(c.name)}</strong><br><span style="font-size:.75rem;color:var(--text2)">${esc(c.email||'')}</span></td>
+      <td>${esc(c.phone)}</td>
+      <td>${esc(c.plan||'—')}</td>
+      <td>${esc(c.pincode||'—')}</td>
+      <td><span class="badge badge-${statusClass(c.status)}">${c.status||'Pending'}</span></td>
+      <td style="font-size:.8rem;color:var(--text2)">${esc(c.date||'')}</td>
+      <td><div class="actions">
+        <button class="btn btn-outline btn-sm" onclick="editCustomer('${c.id}')"><i class="fas fa-pen"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCustomer('${c.id}')"><i class="fas fa-trash"></i></button>
+      </div></td>
+    </tr>`).join('');
+}
+window.openAddCustomer = function() {
+  document.getElementById('customerModalTitle').textContent = 'Add Customer';
+  document.getElementById('editCustomerId').value = '';
+  ['cm_name','cm_phone','cm_address','cm_landmark','cm_pincode'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cm_plan').value=''; document.getElementById('cm_status').value='Pending';
+  document.getElementById('cm_date').value=new Date().toISOString().split('T')[0];
+  openModal('customerModal');
+};
+window.editCustomer = function(id) {
+  const c = customers.find(x=>x.id===id); if(!c)return;
+  document.getElementById('customerModalTitle').textContent='Edit Customer';
+  document.getElementById('editCustomerId').value=id;
+  document.getElementById('cm_name').value=c.name||''; document.getElementById('cm_phone').value=c.phone||'';
+  document.getElementById('cm_address').value=c.address||''; document.getElementById('cm_landmark').value=c.landmark||'';
+  document.getElementById('cm_pincode').value=c.pincode||''; document.getElementById('cm_plan').value=c.plan||'';
+  document.getElementById('cm_status').value=c.status||'Pending'; document.getElementById('cm_date').value=c.date||'';
+  openModal('customerModal');
+};
+window.saveCustomer = async function() {
+  const name=document.getElementById('cm_name').value.trim(), phone=document.getElementById('cm_phone').value.trim(),
+        address=document.getElementById('cm_address').value.trim(), pincode=document.getElementById('cm_pincode').value.trim();
+  if(!name||!phone||!address||!pincode){showToast('Please fill required fields','error');return;}
+  const data={name,phone,address,landmark:document.getElementById('cm_landmark').value.trim(),pincode,
+    plan:document.getElementById('cm_plan').value,date:document.getElementById('cm_date').value,
+    status:document.getElementById('cm_status').value,updatedAt:serverTimestamp()};
+  const editId=document.getElementById('editCustomerId').value;
+  try {
+    if(editId){ await updateDoc(doc(db,'customers',editId),data); showToast('Customer updated!'); }
+    else{ await addDoc(collection(db,'customers'),{...data,createdAt:serverTimestamp()}); showToast('Customer added!'); }
+    closeModal('customerModal');
+  } catch(e){showToast('Error: '+e.message,'error');}
+};
+window.deleteCustomer = async function(id) {
+  if(!confirm('Delete this customer from Firestore?'))return;
+  try{await deleteDoc(doc(db,'customers',id));showToast('Customer deleted','error');}
+  catch(e){showToast('Error: '+e.message,'error');}
+};
+
+// ── INSTALLATIONS ──────────────────────────────────────────
+async function loadInstallations() {
+  try {
+    const snap=await getDocs(query(collection(db,'installations'),orderBy('createdAt','desc')));
+    installations=snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderInstallations(); refreshDashboard();
+  } catch(e){showToast('Error loading installations','error');}
+}
+function renderInstallations(search='') {
+  let list=search?installations.filter(r=>(r.name||'').toLowerCase().includes(search.toLowerCase())||(r.phone||'').includes(search)||(r.pincode||'').includes(search)):installations;
+  const tbody=document.getElementById('installationsBody');
+  if(!list.length){tbody.innerHTML='<tr><td colspan="9"><div class="empty"><i class="fas fa-tools"></i><p>No installation requests yet</p></div></td></tr>';return;}
+  tbody.innerHTML=list.map((r,i)=>`
+    <tr>
+      <td style="color:var(--text2);font-size:.78rem">${i+1}</td>
+      <td><strong>${esc(r.name)}</strong></td>
+      <td>${esc(r.phone)}</td>
+      <td style="font-size:.8rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.address)}">${esc(r.address)}</td>
+      <td>${esc(r.plan||'—')}</td>
+      <td>${esc(r.pincode||'—')}</td>
+      <td style="font-size:.78rem;color:var(--text2)">${esc(r.date||'')}</td>
+      <td><span class="badge badge-${statusClass(r.status)}">${r.status||'Pending'}</span></td>
+      <td><div class="actions">
+        ${r.status!=='Completed'?`<button class="btn btn-success btn-sm" onclick="completeInstall('${r.id}')"><i class="fas fa-check"></i></button>`:''}
+        ${r.status==='Pending'?`<button class="btn btn-warn btn-sm" onclick="scheduleInstall('${r.id}')"><i class="fas fa-calendar"></i></button>`:''}
+        <button class="btn btn-primary btn-sm" onclick="moveToActive('${r.id}')"><i class="fas fa-user-check"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="deleteInstall('${r.id}')"><i class="fas fa-trash"></i></button>
+      </div></td>
+    </tr>`).join('');
+}
+window.completeInstall  = async (id)=>{ await updateDoc(doc(db,'installations',id),{status:'Completed',updatedAt:serverTimestamp()}); showToast('Marked completed!'); };
+window.scheduleInstall  = async (id)=>{ await updateDoc(doc(db,'installations',id),{status:'Scheduled',updatedAt:serverTimestamp()}); showToast('Marked scheduled!'); };
+window.moveToActive     = async (id)=>{
+  const r=installations.find(x=>x.id===id); if(!r)return;
+  const existing=customers.find(c=>c.phone===r.phone);
+  if(!existing){ await addDoc(collection(db,'customers'),{name:r.name,phone:r.phone,address:r.address||'',landmark:r.landmark||'',pincode:r.pincode||'',plan:r.plan||'',date:r.date||'',status:'Active',createdAt:serverTimestamp()}); }
+  await updateDoc(doc(db,'installations',id),{status:'Active',updatedAt:serverTimestamp()});
+  showToast('Moved to Active Customers!');
+};
+window.deleteInstall    = async (id)=>{ if(!confirm('Delete?'))return; await deleteDoc(doc(db,'installations',id)); showToast('Deleted','error'); };
+window.loadInstallations = loadInstallations;
+
+// ── INVOICES ───────────────────────────────────────────────
+async function loadInvoices() {
+  try {
+    const snap=await getDocs(query(collection(db,'invoices'),orderBy('createdAt','desc')));
+    invoices=snap.docs.map(d=>({id:d.id,...d.data()}));
+    document.getElementById('wInvoices').textContent=invoices.length;
+    if(document.getElementById('page-invoice-history').classList.contains('active')) renderInvoiceHistory();
+  } catch(e){}
+}
+function renderInvoiceHistory(){
+  const tbody=document.getElementById('invoiceHistoryBody');
+  if(!invoices.length){tbody.innerHTML='<tr><td colspan="7"><div class="empty"><i class="fas fa-file-invoice"></i><p>No invoices generated yet</p></div></td></tr>';return;}
+  tbody.innerHTML=invoices.map((inv,i)=>`
+    <tr>
+      <td><strong style="color:var(--acc);font-family:'Space Mono',monospace;font-size:.82rem">${esc(inv.invNo)}</strong></td>
+      <td>${esc(inv.name)}</td>
+      <td style="font-size:.8rem;color:var(--text2)">${esc(inv.today||'')}</td>
+      <td style="font-size:.82rem">${esc(inv.planVal||'')}</td>
+      <td><span class="badge badge-done">${esc(inv.cycle||'')}</span></td>
+      <td><strong>₹${(inv.total||0).toLocaleString('en-IN')}</strong></td>
+      <td><div class="actions">
+        <button class="btn btn-outline btn-sm" onclick="viewInvoice('${inv.id}')"><i class="fas fa-eye"></i> View</button>
+        <button class="btn btn-primary btn-sm" onclick="downloadInvoiceById('${inv.id}')"><i class="fas fa-download"></i></button>
+      </div></td>
+    </tr>`).join('');
+}
+
+// ── INVOICE GENERATION ─────────────────────────────────────
+let currentInvoiceData=null;
+const PLAN_PRICES={'40 Mbps – ₹499':499,'75 Mbps – ₹699':699,'150 Mbps – ₹899 (Popular)':899,'300 Mbps – ₹1199':1199,'500 Mbps – ₹1499':1499,'1 Gbps – ₹1999':1999};
+const CYCLE_MONTHS={'Monthly':1,'Quarterly':3,'Half-Yearly':6,'Yearly':12};
+
+async function getNextInvNo(){
+  const snap=await getDocs(collection(db,'invoices'));
+  return 'GIC-INV-'+String(snap.size+1).padStart(5,'0');
+}
+
+window.generateInvoice = async function(){
+  const name=document.getElementById('inv_name').value.trim(), phone=document.getElementById('inv_phone').value.trim(),
+        address=document.getElementById('inv_address').value.trim(), planVal=document.getElementById('inv_plan').value,
+        cycle=document.getElementById('inv_cycle').value, actDate=document.getElementById('inv_date').value||new Date().toISOString().split('T')[0],
+        pincode=document.getElementById('inv_pincode').value.trim();
+  if(!name||!phone||!address||!planVal){showToast('Please fill all required fields','error');return;}
+  const invNo=await getNextInvNo();
+  const basePrice=PLAN_PRICES[planVal]||0, months=CYCLE_MONTHS[cycle]||1;
+  const subtotal=basePrice*months, gst=Math.round(subtotal*0.18), total=subtotal+gst;
+  const speed=(planVal.match(/(\d+\s?(?:Mbps|Gbps))/i)||[''])[0];
+  const today=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+  const dueD=new Date(actDate); dueD.setMonth(dueD.getMonth()+months);
+  const dueDateStr=dueD.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+  currentInvoiceData={invNo,name,phone,address,pincode,planVal,speed,cycle,basePrice,months,subtotal,gst,total,actDate,today,dueDateStr};
+  document.getElementById('invoiceContent').innerHTML=buildInvoiceHTML(currentInvoiceData);
+  document.getElementById('invoicePreviewWrap').style.display='block';
+  try{
+    await addDoc(collection(db,'invoices'),{...currentInvoiceData,createdAt:serverTimestamp()});
+    invoices.unshift(currentInvoiceData);
+    document.getElementById('wInvoices').textContent=invoices.length;
+    showToast('Invoice saved to Firestore!');
+  }catch(e){showToast('Invoice generated (save failed: '+e.message+')','error');}
+  document.getElementById('invoicePreviewWrap').scrollIntoView({behavior:'smooth',block:'start'});
+};
+window.clearInvoiceForm=function(){['inv_name','inv_phone','inv_address','inv_pincode'].forEach(id=>document.getElementById(id).value='');document.getElementById('inv_plan').value='';document.getElementById('inv_cycle').value='Monthly';document.getElementById('invoicePreviewWrap').style.display='none';currentInvoiceData=null;};
+window.downloadInvoice=function(){const el=document.getElementById('invSheet');if(!el)return;html2pdf().set({margin:0.4,filename:(currentInvoiceData?.invNo||'GIC-Invoice')+'.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'in',format:'a4',orientation:'portrait'}}).from(el).save();};
+window.viewInvoice=function(id){const inv=invoices.find(x=>x.id===id);if(!inv)return;const html=buildInvoiceHTML(inv).replace('id="invSheet"','id="viewInvSheet"');document.getElementById('viewInvContent').innerHTML=`<div style="background:#fff;border-radius:12px;overflow:hidden;margin-top:1rem">${html}</div>`;document.getElementById('viewInvDownloadBtn').onclick=()=>downloadByData(inv);openModal('viewInvModal');};
+window.downloadInvoiceById=function(id){const inv=invoices.find(x=>x.id===id);if(inv)downloadByData(inv);};
+function downloadByData(inv){const d=document.createElement('div');d.innerHTML=buildInvoiceHTML(inv);d.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(d);html2pdf().set({margin:0.4,filename:inv.invNo+'.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'in',format:'a4',orientation:'portrait'}}).from(d.querySelector('.inv-sheet')).save().then(()=>document.body.removeChild(d));}
+
+function buildInvoiceHTML(d){
+  return `<div class="inv-sheet" id="invSheet">
+    <div class="inv-header">
+      <div><div class="inv-logo-text">GIC Broadband</div><div class="inv-company-detail">Fiber Internet Services, Aurangabad, Maharashtra<br>Phone: +91 70280 99480 &nbsp;|&nbsp; support@getincity.com</div></div>
+      <div style="text-align:right"><div class="inv-title">INVOICE</div><div class="inv-num">No: <strong>${esc(d.invNo)}</strong></div><div class="inv-num">Date: ${d.today}</div></div>
+    </div>
+    <div class="inv-meta">
+      <div class="inv-meta-block"><h4>Bill To</h4><p><strong>${esc(d.name)}</strong><br>${esc(d.address)}${d.pincode?', '+d.pincode:''}<br>Phone: ${esc(d.phone)}</p></div>
+      <div class="inv-meta-block"><h4>Service Details</h4><p>Plan: <strong>${esc(d.planVal)}</strong><br>Speed: ${esc(d.speed)}<br>Activation: ${d.actDate}<br>Next Due: ${d.dueDateStr}</p></div>
+    </div>
+    <table class="inv-table"><thead><tr><th>#</th><th>Description</th><th>Speed</th><th>Months</th><th>Rate/mo</th><th>Amount</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Fiber Internet Subscription<br><small style="color:#888">${d.cycle} Plan – Unlimited Data</small></td><td>${esc(d.speed)}</td><td>${d.months}</td><td>₹${(d.basePrice||0).toLocaleString('en-IN')}</td><td>₹${(d.subtotal||0).toLocaleString('en-IN')}</td></tr>
+      <tr style="background:#f9f5ff"><td colspan="5" style="text-align:right;font-weight:600">Subtotal</td><td>₹${(d.subtotal||0).toLocaleString('en-IN')}</td></tr>
+      <tr style="background:#f9f5ff"><td colspan="5" style="text-align:right;font-weight:600">GST @18%</td><td>₹${(d.gst||0).toLocaleString('en-IN')}</td></tr>
+    </tbody></table>
+    <div class="inv-total-row"><div class="inv-total-box"><div class="inv-total-label">TOTAL AMOUNT DUE</div><div class="inv-total-amount">₹${(d.total||0).toLocaleString('en-IN')}</div></div></div>
+    <div class="inv-footer">
+      <div><p style="font-size:12px;color:#555;max-width:300px;line-height:1.6">Payment via UPI, bank transfer, or cash.<br>Support: <strong>+91 70280 99480</strong></p></div>
+      <div style="text-align:center"><div class="inv-sig-line"></div><div class="inv-sig-name">GIC Broadband</div><div style="font-size:10px;color:#888">Authorized Signatory</div></div>
+      <div class="inv-stamp"><div>Issued<br>✓</div></div>
+    </div>
+    <div class="inv-note">This is a computer-generated invoice. Powered by Firebase Firestore.</div>
+  </div>`;
+}
+
+// ── HELPERS ────────────────────────────────────────────────
+function statusClass(s){return s==='Active'?'active':s==='Completed'?'done':s==='Scheduled'?'scheduled':'pending';}
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+</script>
+</body>
+</html>

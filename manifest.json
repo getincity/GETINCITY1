@@ -1,0 +1,14 @@
+{
+  "name": "GIC Broadband Admin",
+  "short_name": "GIC Admin",
+  "description": "GIC Broadband Admin App",
+  "start_url": "/admin-app.html",
+  "display": "standalone",
+  "background_color": "#080812",
+  "theme_color": "#7c3aed",
+  "orientation": "portrait",
+  "icons": [
+    {"src":"https://ui-avatars.com/api/?name=GIC&size=192&background=7c3aed&color=fff&bold=true","sizes":"192x192","type":"image/png"},
+    {"src":"https://ui-avatars.com/api/?name=GIC&size=512&background=7c3aed&color=fff&bold=true","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}

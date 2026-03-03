@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GIC Admin App</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7c3aed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --p1:#7c3aed;--p2:#4f46e5;--p3:#06b6d4;--acc:#a855f7;
+  --bg:#080812;--bg2:#0d0d1e;--bg3:#12122a;--card:rgba(15,15,35,0.9);
+  --glass:rgba(255,255,255,0.06);--glass-border:rgba(255,255,255,0.1);
+  --text:#f1f5f9;--text2:#94a3b8;--success:#10b981;--danger:#ef4444;--warn:#f59e0b;
+}
+[data-theme="light"]{
+  --bg:#f0f0ff;--bg2:#e8e8ff;--bg3:#dcdcff;--text:#1e1b4b;--text2:#4c4f69;
+  --card:rgba(255,255,255,0.9);--glass:rgba(255,255,255,0.7);--glass-border:rgba(124,58,237,0.2);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:'Outfit',sans-serif;background:#1a1a2e}
+
+/* PHONE WRAPPER */
+.phone-outer{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1.5rem}
+.phone-frame{width:390px;height:844px;background:var(--bg);border-radius:48px;overflow:hidden;position:relative;box-shadow:0 40px 100px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.15);display:flex;flex-direction:column}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:32px;background:var(--bg);border-radius:0 0 20px 20px;z-index:100}
+.status-bar{height:44px;background:var(--bg);display:flex;align-items:flex-end;justify-content:space-between;padding:0 1.5rem 6px;font-size:12px;font-weight:700;color:var(--text);font-family:'Outfit',sans-serif;flex-shrink:0}
+.status-time{font-family:'Space Mono',monospace;font-size:13px}
+.status-icons{display:flex;align-items:center;gap:5px;font-size:12px}
+
+/* SCREENS */
+.screens{flex:1;overflow:hidden;position:relative}
+.screen{position:absolute;inset:0;background:var(--bg);overflow-y:auto;transform:translateX(100%);transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);display:flex;flex-direction:column}
+.screen.active{transform:translateX(0)}
+.screen.slide-left{transform:translateX(-30%)}
+
+/* TOP BAR */
+.s-header{padding:1rem 1.25rem 0.75rem;display:flex;align-items:center;gap:0.75rem;flex-shrink:0;position:sticky;top:0;background:var(--bg);z-index:10}
+.s-back{width:36px;height:36px;border-radius:50%;background:var(--glass);border:1px solid var(--glass-border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:0.8rem;flex-shrink:0}
+.s-title{font-size:1.05rem;font-weight:700;flex:1}
+.s-action{font-size:1.1rem;color:var(--acc);cursor:pointer;padding:0.25rem;background:none;border:none;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.s-action:hover{background:var(--glass)}
+.s-body{padding:0 1.25rem 1.25rem;flex:1}
+
+/* LOGIN SCREEN */
+#s-login{background:var(--bg);align-items:center;justify-content:center;padding:2rem 1.5rem}
+.login-logo-m{font-size:2.5rem;font-weight:900;background:linear-gradient(135deg,var(--p3),var(--acc));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:'Space Mono',monospace;text-align:center;margin-bottom:0.3rem}
+.login-sub-m{text-align:center;color:var(--text2);font-size:0.85rem;margin-bottom:2.5rem}
+.m-field{margin-bottom:1rem}
+.m-field label{display:block;font-size:0.78rem;font-weight:600;color:var(--text2);margin-bottom:0.3rem}
+.m-field input{width:100%;background:var(--glass);border:1px solid var(--glass-border);border-radius:12px;padding:0.75rem 1rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.3s}
+.m-field input:focus{border-color:var(--acc)}
+.m-login-btn{width:100%;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:none;padding:0.85rem;border-radius:50px;font-weight:700;cursor:pointer;font-size:0.95rem;font-family:'Outfit',sans-serif;margin-top:0.5rem;transition:all 0.3s}
+.m-login-btn:disabled{opacity:0.6}
+.m-err{color:var(--danger);font-size:0.8rem;padding:0.5rem 0.75rem;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:8px;margin-bottom:0.75rem;display:none}
+
+/* HOME SCREEN */
+.home-greet{font-size:0.85rem;color:var(--text2);margin-bottom:0.2rem}
+.home-title{font-size:1.3rem;font-weight:800;margin-bottom:1.25rem}
+.stat-tiles{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.5rem}
+.stat-tile{background:var(--card);border:1px solid var(--glass-border);border-radius:16px;padding:1rem;position:relative;overflow:hidden;backdrop-filter:blur(10px)}
+.stat-tile::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,58,237,0.08),transparent);pointer-events:none}
+.tile-icon{font-size:1.25rem;margin-bottom:0.5rem}
+.tile-num{font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,var(--p3),var(--acc));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:'Space Mono',monospace;line-height:1}
+.tile-label{font-size:0.72rem;color:var(--text2);margin-top:0.2rem;font-weight:500}
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.5rem}
+.qa-btn{background:var(--card);border:1px solid var(--glass-border);border-radius:14px;padding:0.9rem;display:flex;flex-direction:column;align-items:center;gap:0.4rem;cursor:pointer;transition:all 0.2s;backdrop-filter:blur(10px)}
+.qa-btn:active{transform:scale(0.95);background:rgba(124,58,237,0.15)}
+.qa-btn i{font-size:1.2rem;color:var(--acc)}
+.qa-btn span{font-size:0.75rem;font-weight:600;color:var(--text2)}
+.section-label{font-size:0.78rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.75rem}
+
+/* LIST ITEMS */
+.list-item{background:var(--card);border:1px solid var(--glass-border);border-radius:14px;padding:0.9rem;margin-bottom:0.6rem;cursor:pointer;transition:all 0.2s;backdrop-filter:blur(10px);display:flex;align-items:center;gap:0.75rem}
+.list-item:active{transform:scale(0.98);background:rgba(124,58,237,0.1)}
+.li-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:#fff;flex-shrink:0}
+.li-info{flex:1;min-width:0}
+.li-name{font-weight:600;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-sub{font-size:0.75rem;color:var(--text2);margin-top:0.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-badge{flex-shrink:0}
+
+/* BADGES */
+.badge{display:inline-flex;padding:0.2rem 0.6rem;border-radius:50px;font-size:0.7rem;font-weight:700}
+.badge-pending{background:rgba(245,158,11,0.15);color:var(--warn);border:1px solid rgba(245,158,11,0.3)}
+.badge-active{background:rgba(16,185,129,0.15);color:var(--success);border:1px solid rgba(16,185,129,0.3)}
+.badge-done{background:rgba(6,182,212,0.15);color:var(--p3);border:1px solid rgba(6,182,212,0.3)}
+.badge-scheduled{background:rgba(168,85,247,0.15);color:var(--acc);border:1px solid rgba(168,85,247,0.3)}
+
+/* DETAIL SCREEN */
+.detail-avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.4rem;color:#fff;margin-bottom:0.75rem}
+.detail-name{font-size:1.2rem;font-weight:800;margin-bottom:0.25rem}
+.detail-sub{font-size:0.82rem;color:var(--text2);margin-bottom:1rem}
+.detail-row{display:flex;align-items:center;gap:0.75rem;padding:0.75rem;background:var(--glass);border:1px solid var(--glass-border);border-radius:12px;margin-bottom:0.6rem}
+.detail-row i{color:var(--acc);width:18px;text-align:center;flex-shrink:0}
+.detail-label{font-size:0.72rem;color:var(--text2)}
+.detail-val{font-size:0.88rem;font-weight:600}
+.action-row{display:flex;gap:0.6rem;margin-top:1rem}
+.action-btn{flex:1;padding:0.7rem;border-radius:50px;border:none;font-family:'Outfit',sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.4rem;transition:all 0.2s}
+.action-btn:active{transform:scale(0.96)}
+.btn-call{background:rgba(16,185,129,0.15);color:var(--success);border:1px solid rgba(16,185,129,0.3)}
+.btn-whatsapp{background:rgba(37,211,102,0.15);color:#25d366;border:1px solid rgba(37,211,102,0.3)}
+.btn-edit{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}
+.btn-del{background:rgba(239,68,68,0.15);color:var(--danger);border:1px solid rgba(239,68,68,0.3)}
+.btn-save{width:100%;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:none;padding:0.85rem;border-radius:50px;font-weight:700;cursor:pointer;font-size:0.95rem;font-family:'Outfit',sans-serif;margin-top:1rem;transition:all 0.2s}
+.btn-save:active{transform:scale(0.97)}
+
+/* FORM */
+.m-form-group{margin-bottom:0.9rem}
+.m-form-group label{display:block;font-size:0.78rem;font-weight:600;color:var(--text2);margin-bottom:0.3rem}
+.m-form-group input,.m-form-group select,.m-form-group textarea{width:100%;background:var(--glass);border:1px solid var(--glass-border);border-radius:12px;padding:0.7rem 0.9rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.88rem;outline:none;transition:border-color 0.3s;resize:none}
+.m-form-group input:focus,.m-form-group select:focus,.m-form-group textarea:focus{border-color:var(--acc)}
+.m-form-group select option{background:var(--bg2)}
+
+/* SETTINGS */
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:1rem;background:var(--card);border:1px solid var(--glass-border);border-radius:14px;margin-bottom:0.6rem;cursor:pointer;backdrop-filter:blur(10px)}
+.settings-row-info{display:flex;align-items:center;gap:0.75rem}
+.settings-row-info i{color:var(--acc);width:18px;text-align:center}
+.settings-row-title{font-size:0.88rem;font-weight:600}
+.settings-row-sub{font-size:0.72rem;color:var(--text2);margin-top:0.1rem}
+.toggle{width:44px;height:24px;background:var(--glass-border);border-radius:50px;position:relative;cursor:pointer;transition:background 0.3s;flex-shrink:0}
+.toggle.on{background:var(--p1)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform 0.3s;box-shadow:0 1px 4px rgba(0,0,0,0.3)}
+.toggle.on::after{transform:translateX(20px)}
+
+/* BOTTOM TAB BAR */
+.tab-bar{background:var(--bg2);border-top:1px solid var(--glass-border);padding:0.5rem 0 0.75rem;display:flex;align-items:center;justify-content:space-around;flex-shrink:0;position:relative;z-index:50}
+.tab-item{display:flex;flex-direction:column;align-items:center;gap:0.2rem;cursor:pointer;padding:0.4rem 0.75rem;border-radius:12px;transition:all 0.2s;min-width:56px;border:none;background:none;font-family:'Outfit',sans-serif;color:var(--text2)}
+.tab-item.active{color:var(--acc)}
+.tab-item:active{transform:scale(0.9)}
+.tab-icon{font-size:1.2rem}
+.tab-label{font-size:0.62rem;font-weight:600}
+
+/* TOAST */
+.m-toast{position:absolute;bottom:5rem;left:1rem;right:1rem;background:var(--card);border:1px solid var(--glass-border);border-radius:50px;padding:0.7rem 1.25rem;font-size:0.82rem;font-weight:600;z-index:999;opacity:0;transition:all 0.3s;backdrop-filter:blur(20px);text-align:center;pointer-events:none}
+.m-toast.show{opacity:1}
+.m-toast.success{border-color:rgba(16,185,129,0.5);color:var(--success)}
+.m-toast.error{border-color:rgba(239,68,68,0.4);color:var(--danger)}
+
+/* SPIN */
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{text-align:center;padding:2rem;color:var(--text2);font-size:0.85rem}
+
+/* SEPARATOR HINT */
+.desktop-hint{display:none;text-align:center;color:#555;font-size:0.8rem;margin-top:1rem}
+
+@media(max-width:440px){
+  .phone-outer{padding:0;min-height:100vh;align-items:stretch}
+  .phone-frame{width:100%;height:100vh;border-radius:0;box-shadow:none}
+  .desktop-hint{display:block}
+}
+</style>
+</head>
+<body>
+
+<div class="phone-outer">
+  <div class="phone-frame">
+    <div class="notch"></div>
+    <div class="status-bar">
+      <span class="status-time" id="statusTime">9:41</span>
+      <div class="status-icons">
+        <i class="fas fa-signal"></i>
+        <i class="fas fa-wifi"></i>
+        <i class="fas fa-battery-full"></i>
+      </div>
+    </div>
+
+    <!-- SCREENS -->
+    <div class="screens" id="screens">
+
+      <!-- ── LOGIN ── -->
+      <div class="screen active" id="s-login" style="justify-content:center;align-items:stretch;padding:2rem 1.5rem;">
+        <div style="max-width:340px;margin:auto;width:100%">
+          <div class="login-logo-m">GIC</div>
+          <div class="login-sub-m">Admin App · Secure Login</div>
+          <div class="m-err" id="mLoginErr"></div>
+          <div class="m-field"><label>Email</label><input type="email" id="m_email" value="admin@getincity.com"></div>
+          <div class="m-field"><label>Password</label><input type="password" id="m_pass" placeholder="gic@99"></div>
+          <button class="m-login-btn" id="mLoginBtn" onclick="mLogin()"><i class="fas fa-right-to-bracket"></i> Sign In</button>
+          <div style="text-align:center;font-size:.75rem;color:var(--text2);margin-top:1.5rem">admin@getincity.com / gic@99</div>
+        </div>
+      </div>
+
+      <!-- ── HOME ── -->
+      <div class="screen" id="s-home">
+        <div class="s-header">
+          <div style="flex:1">
+            <div class="home-greet" id="homeGreet">Good morning,</div>
+            <div class="home-title">Dashboard 📊</div>
+          </div>
+          <button class="s-action" onclick="doLogout()" title="Logout"><i class="fas fa-right-from-bracket"></i></button>
+          <button class="s-action" onclick="toggleTheme()" title="Theme"><i class="fas fa-circle-half-stroke"></i></button>
+        </div>
+        <div class="s-body">
+          <div class="stat-tiles">
+            <div class="stat-tile"><div class="tile-icon">👥</div><div class="tile-num" id="tCustomers">—</div><div class="tile-label">Customers</div></div>
+            <div class="stat-tile"><div class="tile-icon">🔧</div><div class="tile-num" id="tPending">—</div><div class="tile-label">Pending Installs</div></div>
+            <div class="stat-tile"><div class="tile-icon">⭐</div><div class="tile-num" id="tLeads">—</div><div class="tile-label">Today's Leads</div></div>
+            <div class="stat-tile"><div class="tile-icon">📄</div><div class="tile-num" id="tInvoices">—</div><div class="tile-label">Invoices</div></div>
+          </div>
+          <div class="quick-actions">
+            <div class="qa-btn" onclick="showTab('customers')"><i class="fas fa-user-plus"></i><span>Customers</span></div>
+            <div class="qa-btn" onclick="showTab('installs')"><i class="fas fa-tools"></i><span>Installs</span></div>
+            <div class="qa-btn" onclick="window.open('https://wa.me/917028099480','_blank')"><i class="fab fa-whatsapp" style="color:#25d366"></i><span>WhatsApp</span></div>
+            <div class="qa-btn" onclick="window.open('admin-dashboard.html','_blank')"><i class="fas fa-external-link"></i><span>Full Admin</span></div>
+          </div>
+          <div class="section-label">Recent Requests</div>
+          <div id="homeRecent"><div class="loading-text"><span class="spin"></span></div></div>
+        </div>
+      </div>
+
+      <!-- ── CUSTOMERS LIST ── -->
+      <div class="screen" id="s-customers">
+        <div class="s-header">
+          <div class="s-title">Customers</div>
+          <button class="s-action" onclick="goToScreen('s-add-customer')"><i class="fas fa-plus"></i></button>
+          <button class="s-action" onclick="loadData()"><i class="fas fa-rotate"></i></button>
+        </div>
+        <div style="padding:0 1.25rem 0.5rem">
+          <input type="text" placeholder="🔍 Search customers…" oninput="filterCustomers(this.value)" style="width:100%;background:var(--glass);border:1px solid var(--glass-border);border-radius:50px;padding:0.5rem 1rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.85rem;outline:none">
+        </div>
+        <div class="s-body" style="padding-top:0.5rem" id="customersList"><div class="loading-text"><span class="spin"></span></div></div>
+      </div>
+
+      <!-- ── CUSTOMER DETAIL ── -->
+      <div class="screen" id="s-customer-detail">
+        <div class="s-header">
+          <div class="s-back" onclick="goBack()"><i class="fas fa-chevron-left"></i></div>
+          <div class="s-title">Customer</div>
+          <button class="s-action" onclick="editCurrentCustomer()"><i class="fas fa-pen"></i></button>
+        </div>
+        <div class="s-body">
+          <div style="text-align:center;margin-bottom:1.25rem">
+            <div class="detail-avatar" id="detAvatar">?</div>
+            <div class="detail-name" id="detName">—</div>
+            <div class="detail-sub" id="detPlan">—</div>
+            <span class="badge" id="detStatus">Pending</span>
+          </div>
+          <div id="detRows"></div>
+          <div class="action-row">
+            <button class="action-btn btn-call" id="detCallBtn"><i class="fas fa-phone"></i> Call</button>
+            <button class="action-btn btn-whatsapp" id="detWABtn"><i class="fab fa-whatsapp"></i> Chat</button>
+          </div>
+          <div class="action-row">
+            <button class="action-btn btn-del" onclick="deleteCurrentCustomer()"><i class="fas fa-trash"></i> Delete</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ADD / EDIT CUSTOMER ── -->
+      <div class="screen" id="s-add-customer">
+        <div class="s-header">
+          <div class="s-back" onclick="goBack()"><i class="fas fa-chevron-left"></i></div>
+          <div class="s-title" id="addCustTitle">Add Customer</div>
+        </div>
+        <div class="s-body">
+          <input type="hidden" id="m_edit_id">
+          <div class="m-form-group"><label>Full Name *</label><input type="text" id="m_name" placeholder="Full name"></div>
+          <div class="m-form-group"><label>Phone *</label><input type="tel" id="m_phone" placeholder="+91 XXXXX XXXXX"></div>
+          <div class="m-form-group"><label>Address *</label><textarea id="m_address" rows="2" placeholder="House, Street, Area…"></textarea></div>
+          <div class="m-form-group"><label>Pincode *</label><input type="text" id="m_pincode" placeholder="431001" maxlength="6"></div>
+          <div class="m-form-group"><label>Plan</label>
+            <select id="m_plan">
+              <option value="">Select plan</option>
+              <option>40 Mbps – ₹499</option><option>75 Mbps – ₹699</option>
+              <option>150 Mbps – ₹899 (Popular)</option><option>300 Mbps – ₹1199</option>
+              <option>500 Mbps – ₹1499</option><option>1 Gbps – ₹1999</option>
+            </select>
+          </div>
+          <div class="m-form-group"><label>Status</label>
+            <select id="m_status">
+              <option value="Pending">Pending</option><option value="Active">Active</option>
+              <option value="Scheduled">Scheduled</option><option value="Completed">Completed</option>
+            </select>
+          </div>
+          <button class="btn-save" onclick="saveCustomer()"><i class="fas fa-check"></i> Save Customer</button>
+        </div>
+      </div>
+
+      <!-- ── INSTALLATIONS ── -->
+      <div class="screen" id="s-installs">
+        <div class="s-header">
+          <div class="s-title">Installations</div>
+          <button class="s-action" onclick="loadData()"><i class="fas fa-rotate"></i></button>
+        </div>
+        <div style="padding:0 1.25rem 0.5rem">
+          <select onchange="filterInstalls(this.value)" style="width:100%;background:var(--glass);border:1px solid var(--glass-border);border-radius:50px;padding:0.5rem 1rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.85rem;outline:none">
+            <option value="">All Requests</option>
+            <option value="Pending">Pending</option>
+            <option value="Scheduled">Scheduled</option>
+            <option value="Completed">Completed</option>
+            <option value="Active">Active</option>
+          </select>
+        </div>
+        <div class="s-body" style="padding-top:0.5rem" id="installsList"><div class="loading-text"><span class="spin"></span></div></div>
+      </div>
+
+      <!-- ── INSTALL DETAIL ── -->
+      <div class="screen" id="s-install-detail">
+        <div class="s-header">
+          <div class="s-back" onclick="goBack()"><i class="fas fa-chevron-left"></i></div>
+          <div class="s-title">Install Request</div>
+        </div>
+        <div class="s-body">
+          <div id="installDetailRows"></div>
+          <div style="margin-top:1.25rem">
+            <div class="m-form-group"><label>Update Status</label>
+              <select id="inst_status_sel">
+                <option value="Pending">Pending</option><option value="Scheduled">Scheduled</option>
+                <option value="Active">Active</option><option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+            <button class="btn-save" style="margin-top:0" onclick="saveInstallStatus()"><i class="fas fa-check"></i> Update Status</button>
+            <div class="action-row" style="margin-top:0.75rem">
+              <button class="action-btn btn-call" id="instCallBtn"><i class="fas fa-phone"></i> Call</button>
+              <button class="action-btn btn-whatsapp" id="instWABtn"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SETTINGS ── -->
+      <div class="screen" id="s-settings">
+        <div class="s-header"><div class="s-title">Settings</div></div>
+        <div class="s-body">
+          <div class="settings-row" onclick="toggleTheme()">
+            <div class="settings-row-info"><i class="fas fa-circle-half-stroke"></i><div><div class="settings-row-title">Dark Mode</div><div class="settings-row-sub">Toggle light/dark theme</div></div></div>
+            <div class="toggle" id="themeToggle"></div>
+          </div>
+          <div class="settings-row" onclick="requestNotifPerm()">
+            <div class="settings-row-info"><i class="fas fa-bell"></i><div><div class="settings-row-title">Push Notifications</div><div class="settings-row-sub" id="notifStatus">Tap to enable</div></div></div>
+            <div class="toggle" id="notifToggle"></div>
+          </div>
+          <div class="settings-row" onclick="window.open('admin-dashboard.html')">
+            <div class="settings-row-info"><i class="fas fa-desktop"></i><div><div class="settings-row-title">Full Admin Dashboard</div><div class="settings-row-sub">Open desktop admin</div></div></div>
+            <i class="fas fa-chevron-right" style="color:var(--text2);font-size:.8rem"></i>
+          </div>
+          <div class="settings-row" onclick="window.open('index.html')">
+            <div class="settings-row-info"><i class="fas fa-globe"></i><div><div class="settings-row-title">Website</div><div class="settings-row-sub">Open GIC Broadband website</div></div></div>
+            <i class="fas fa-chevron-right" style="color:var(--text2);font-size:.8rem"></i>
+          </div>
+          <div style="margin-top:1.5rem">
+            <div class="section-label">App Info</div>
+            <div style="font-size:.8rem;color:var(--text2);line-height:1.9;background:var(--glass);border:1px solid var(--glass-border);border-radius:12px;padding:1rem">
+              ✅ Powered by <strong>Firebase Firestore</strong><br>
+              ✅ <strong>PWA</strong> – install as app<br>
+              ✅ Real-time Firestore updates<br>
+              📱 For APK: use Capacitor wrapper<br>
+              🔔 FCM Push Notifications ready
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PROFILE ── -->
+      <div class="screen" id="s-profile">
+        <div class="s-header"><div class="s-title">Profile</div></div>
+        <div class="s-body">
+          <div style="text-align:center;margin-bottom:1.5rem">
+            <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 0.75rem"><i class="fas fa-user-tie" style="color:#fff"></i></div>
+            <div style="font-size:1.1rem;font-weight:800">Administrator</div>
+            <div style="font-size:0.82rem;color:var(--text2);margin-top:0.2rem" id="profileEmail">admin@getincity.com</div>
+          </div>
+          <div class="settings-row" onclick="doLogout()">
+            <div class="settings-row-info"><i class="fas fa-right-from-bracket" style="color:var(--danger)"></i><div><div class="settings-row-title" style="color:var(--danger)">Sign Out</div><div class="settings-row-sub">Log out of admin app</div></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /screens -->
+
+    <!-- TOAST -->
+    <div class="m-toast" id="mToast"></div>
+
+    <!-- TAB BAR -->
+    <div class="tab-bar" id="tabBar">
+      <button class="tab-item active" onclick="showTab('home')" id="tab-home"><div class="tab-icon">📊</div><div class="tab-label">Home</div></button>
+      <button class="tab-item" onclick="showTab('customers')" id="tab-customers"><div class="tab-icon">👥</div><div class="tab-label">Customers</div></button>
+      <button class="tab-item" onclick="showTab('installs')" id="tab-installs"><div class="tab-icon">🔧</div><div class="tab-label">Installs</div></button>
+      <button class="tab-item" onclick="showTab('settings')" id="tab-settings"><div class="tab-icon">⚙️</div><div class="tab-label">Settings</div></button>
+      <button class="tab-item" onclick="showTab('profile')" id="tab-profile"><div class="tab-icon">👤</div><div class="tab-label">Profile</div></button>
+    </div>
+
+  </div><!-- /phone-frame -->
+</div>
+
+<!-- ════ FIREBASE ════ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {
+  getFirestore, collection, doc,
+  addDoc, updateDoc, deleteDoc,
+  query, orderBy, limit, onSnapshot, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyAsloVpyi_BGbsyCaJMsC5wgdr6OP2lnCc",
+  authDomain: "getincity-broadband.firebaseapp.com",
+  projectId: "getincity-broadband",
+  storageBucket: "getincity-broadband.firebasestorage.app",
+  messagingSenderId: "229100419221",
+  appId: "1:229100419221:web:d2a7419ed86935b878c39c"
+});
+const auth = getAuth(app);
+const db   = getFirestore(app);
+const ADMIN_EMAIL = "admin@getincity.com";
+
+let customers=[], installations=[], invoices=[];
+let currentCust=null, currentInst=null, screenStack=['s-home'];
+
+// ── CLOCK ─────────────────────────────────────────────────
+function tick(){const d=new Date();document.getElementById('statusTime').textContent=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false});}
+tick(); setInterval(tick,30000);
+
+// ── GREET ─────────────────────────────────────────────────
+const hr=new Date().getHours();
+const greet=hr<12?'Good morning,':hr<17?'Good afternoon,':'Good evening,';
+document.getElementById('homeGreet').textContent=greet;
+
+// ── AUTH ──────────────────────────────────────────────────
+onAuthStateChanged(auth, user=>{
+  if(user&&user.email===ADMIN_EMAIL){
+    document.getElementById('s-login').classList.remove('active');
+    document.getElementById('s-home').classList.add('active');
+    document.getElementById('tabBar').style.display='flex';
+    document.getElementById('profileEmail').textContent=user.email;
+    initListeners();
+  } else if(user){ signOut(auth); }
+});
+
+window.mLogin = async function(){
+  const email=document.getElementById('m_email').value.trim();
+  const pass=document.getElementById('m_pass').value;
+  const btn=document.getElementById('mLoginBtn');
+  const err=document.getElementById('mLoginErr');
+  if(!email||!pass){err.style.display='block';err.textContent='Enter email and password.';return;}
+  if(email!==ADMIN_EMAIL){err.style.display='block';err.textContent='Admin access only.';return;}
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span> Signing in…';
+  try{await signInWithEmailAndPassword(auth,email,pass);}
+  catch(e){
+    const msgs={'auth/wrong-password':'Wrong password.','auth/invalid-credential':'Wrong email or password.','auth/user-not-found':'Admin account not found.'};
+    err.style.display='block';err.textContent=msgs[e.code]||e.message;
+    btn.disabled=false;btn.innerHTML='<i class="fas fa-right-to-bracket"></i> Sign In';
+  }
+};
+document.getElementById('m_pass').addEventListener('keydown',e=>{if(e.key==='Enter')window.mLogin();});
+window.doLogout=async function(){ await signOut(auth); window.location.reload(); };
+
+// ── REAL-TIME LISTENERS ────────────────────────────────────
+function initListeners(){
+  onSnapshot(query(collection(db,'customers'),orderBy('createdAt','desc'),limit(200)),
+    snap=>{customers=snap.docs.map(d=>({id:d.id,...d.data()}));renderDashboard();renderCustomers();},
+    ()=>{});
+  onSnapshot(query(collection(db,'installations'),orderBy('createdAt','desc'),limit(100)),
+    snap=>{installations=snap.docs.map(d=>({id:d.id,...d.data()}));renderDashboard();renderInstalls();},
+    ()=>{});
+  onSnapshot(query(collection(db,'invoices'),orderBy('createdAt','desc'),limit(50)),
+    snap=>{invoices=snap.docs.map(d=>({id:d.id,...d.data()}));renderDashboard();},
+    ()=>{});
+}
+window.loadData=initListeners;
+
+// ── DASHBOARD ─────────────────────────────────────────────
+function renderDashboard(){
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('tCustomers').textContent=customers.length;
+  document.getElementById('tPending').textContent=installations.filter(i=>i.status==='Pending').length;
+  document.getElementById('tLeads').textContent=installations.filter(i=>(i.date||'').startsWith(today)).length;
+  document.getElementById('tInvoices').textContent=invoices.length;
+  const recent=installations.slice(0,5);
+  const el=document.getElementById('homeRecent');
+  if(!recent.length){el.innerHTML='<div class="loading-text">No requests yet</div>';return;}
+  el.innerHTML=recent.map(r=>`
+    <div class="list-item" onclick="openInstallDetail('${r.id}')">
+      <div class="li-avatar" style="background:linear-gradient(135deg,#f59e0b,#ea580c);font-size:.8rem"><i class="fas fa-tools"></i></div>
+      <div class="li-info"><div class="li-name">${esc(r.name)}</div><div class="li-sub">${esc(r.phone)} · ${esc(r.plan||'—')}</div></div>
+      <span class="badge badge-${statusClass(r.status)}">${r.status||'Pending'}</span>
+    </div>`).join('');
+}
+
+// ── CUSTOMERS ─────────────────────────────────────────────
+function renderCustomers(filter=''){
+  const list=filter?customers.filter(c=>(c.name||'').toLowerCase().includes(filter.toLowerCase())||(c.phone||'').includes(filter)):customers;
+  const el=document.getElementById('customersList');
+  if(!list.length){el.innerHTML='<div class="loading-text">No customers found</div>';return;}
+  el.innerHTML=list.map(c=>`
+    <div class="list-item" onclick="openCustomerDetail('${c.id}')">
+      <div class="li-avatar">${(c.name||'?')[0].toUpperCase()}</div>
+      <div class="li-info"><div class="li-name">${esc(c.name)}</div><div class="li-sub">${esc(c.phone)} · ${esc(c.pincode||'')} · ${esc(c.plan||'—')}</div></div>
+      <span class="badge badge-${statusClass(c.status)}">${c.status||'Pending'}</span>
+    </div>`).join('');
+}
+window.filterCustomers=filter=>renderCustomers(filter);
+window.openCustomerDetail=function(id){
+  const c=customers.find(x=>x.id===id); if(!c)return;
+  currentCust=c;
+  document.getElementById('detAvatar').textContent=(c.name||'?')[0].toUpperCase();
+  document.getElementById('detName').textContent=c.name||'—';
+  document.getElementById('detPlan').textContent=c.plan||'No plan';
+  const sb=document.getElementById('detStatus');sb.textContent=c.status||'Pending';sb.className='badge badge-'+statusClass(c.status);
+  document.getElementById('detRows').innerHTML=[
+    ['fa-phone','Phone',c.phone||'—'],
+    ['fa-location-dot','Address',c.address||'—'],
+    ['fa-map-pin','Pincode',c.pincode||'—'],
+    ['fa-calendar','Connection Date',c.date||'—'],
+    ['fa-envelope','Email',c.email||'—'],
+  ].map(([icon,label,val])=>`<div class="detail-row"><i class="fas ${icon}"></i><div><div class="detail-label">${label}</div><div class="detail-val">${esc(val)}</div></div></div>`).join('');
+  document.getElementById('detCallBtn').onclick=()=>window.open('tel:'+c.phone);
+  document.getElementById('detWABtn').onclick=()=>window.open('https://wa.me/91'+c.phone.replace(/\D/g,'').slice(-10));
+  goToScreen('s-customer-detail');
+};
+window.editCurrentCustomer=function(){if(!currentCust)return;fillAddCustomerForm(currentCust);goToScreen('s-add-customer');};
+window.deleteCurrentCustomer=async function(){
+  if(!currentCust||!confirm('Delete?'))return;
+  try{await deleteDoc(doc(db,'customers',currentCust.id));mToast('Deleted','error');goBack();currentCust=null;}
+  catch(e){mToast('Error: '+e.message,'error');}
+};
+function fillAddCustomerForm(c){
+  document.getElementById('addCustTitle').textContent='Edit Customer';
+  document.getElementById('m_edit_id').value=c.id;
+  document.getElementById('m_name').value=c.name||'';document.getElementById('m_phone').value=c.phone||'';
+  document.getElementById('m_address').value=c.address||'';document.getElementById('m_pincode').value=c.pincode||'';
+  document.getElementById('m_plan').value=c.plan||'';document.getElementById('m_status').value=c.status||'Pending';
+}
+window.saveCustomer=async function(){
+  const name=document.getElementById('m_name').value.trim(),phone=document.getElementById('m_phone').value.trim(),
+        address=document.getElementById('m_address').value.trim(),pincode=document.getElementById('m_pincode').value.trim();
+  if(!name||!phone||!address||!pincode){mToast('Fill required fields','error');return;}
+  const data={name,phone,address,pincode,plan:document.getElementById('m_plan').value,status:document.getElementById('m_status').value,updatedAt:serverTimestamp()};
+  const eid=document.getElementById('m_edit_id').value;
+  try{
+    if(eid){await updateDoc(doc(db,'customers',eid),data);mToast('Customer updated!');}
+    else{await addDoc(collection(db,'customers'),{...data,createdAt:serverTimestamp()});mToast('Customer added!');}
+    goBack();resetAddForm();
+  }catch(e){mToast('Error: '+e.message,'error');}
+};
+function resetAddForm(){document.getElementById('addCustTitle').textContent='Add Customer';document.getElementById('m_edit_id').value='';['m_name','m_phone','m_address','m_pincode'].forEach(id=>document.getElementById(id).value='');document.getElementById('m_plan').value='';document.getElementById('m_status').value='Pending';}
+
+// ── INSTALLATIONS ──────────────────────────────────────────
+function renderInstalls(filter=''){
+  let list=filter?installations.filter(i=>i.status===filter):installations;
+  const el=document.getElementById('installsList');
+  if(!list.length){el.innerHTML='<div class="loading-text">No requests</div>';return;}
+  el.innerHTML=list.map(r=>`
+    <div class="list-item" onclick="openInstallDetail('${r.id}')">
+      <div class="li-avatar" style="background:linear-gradient(135deg,#f59e0b,#ea580c);font-size:.75rem"><i class="fas fa-tools"></i></div>
+      <div class="li-info"><div class="li-name">${esc(r.name)}</div><div class="li-sub">${esc(r.phone)} · ${esc(r.pincode||'—')} · ${esc(r.plan||'—')}</div></div>
+      <span class="badge badge-${statusClass(r.status)}">${r.status||'Pending'}</span>
+    </div>`).join('');
+}
+window.filterInstalls=v=>renderInstalls(v);
+window.openInstallDetail=function(id){
+  const r=installations.find(x=>x.id===id);if(!r)return;
+  currentInst=r;
+  document.getElementById('inst_status_sel').value=r.status||'Pending';
+  document.getElementById('installDetailRows').innerHTML=[
+    ['fa-user','Name',r.name||'—'],
+    ['fa-phone','Phone',r.phone||'—'],
+    ['fa-location-dot','Address',r.address||'—'],
+    ['fa-map-pin','Pincode',r.pincode||'—'],
+    ['fa-wifi','Plan',r.plan||'—'],
+    ['fa-tag','Install Type',r.installationType||'—'],
+    ['fa-calendar','Date',r.date||'—'],
+  ].map(([icon,label,val])=>`<div class="detail-row"><i class="fas ${icon}"></i><div><div class="detail-label">${label}</div><div class="detail-val">${esc(val)}</div></div></div>`).join('');
+  document.getElementById('instCallBtn').onclick=()=>window.open('tel:'+r.phone);
+  document.getElementById('instWABtn').onclick=()=>window.open('https://wa.me/91'+r.phone.replace(/\D/g,'').slice(-10));
+  goToScreen('s-install-detail');
+};
+window.saveInstallStatus=async function(){
+  if(!currentInst)return;
+  const st=document.getElementById('inst_status_sel').value;
+  try{await updateDoc(doc(db,'installations',currentInst.id),{status:st,updatedAt:serverTimestamp()});mToast('Status updated!');goBack();}
+  catch(e){mToast('Error: '+e.message,'error');}
+};
+
+// ── PUSH NOTIFICATIONS ─────────────────────────────────────
+window.requestNotifPerm=async function(){
+  if(!('Notification' in window)){mToast('Notifications not supported','error');return;}
+  const perm=await Notification.requestPermission();
+  if(perm==='granted'){
+    document.getElementById('notifToggle').classList.add('on');
+    document.getElementById('notifStatus').textContent='Enabled';
+    mToast('Notifications enabled!');
+    // FCM registration would go here in production
+  } else {
+    mToast('Permission denied','error');
+  }
+};
+(function checkNotifPerm(){
+  if(typeof Notification!=='undefined'&&Notification.permission==='granted'){
+    document.getElementById('notifToggle').classList.add('on');
+    document.getElementById('notifStatus').textContent='Enabled';
+  }
+})();
+
+// ── NAVIGATION ────────────────────────────────────────────
+let activeTab='home';
+window.showTab=function(tab){
+  activeTab=tab;
+  document.querySelectorAll('.tab-item').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+tab)?.classList.add('active');
+  const screenMap={home:'s-home',customers:'s-customers',installs:'s-installs',settings:'s-settings',profile:'s-profile'};
+  const target=screenMap[tab]||'s-home';
+  document.querySelectorAll('.screen').forEach(s=>{s.classList.remove('active','slide-left');});
+  document.getElementById(target).classList.add('active');
+  screenStack=[target];
+};
+window.goToScreen=function(id){
+  const cur=screenStack[screenStack.length-1];
+  if(cur===id)return;
+  const curEl=document.getElementById(cur);
+  if(curEl){curEl.classList.remove('active');curEl.classList.add('slide-left');}
+  document.getElementById(id).classList.add('active');
+  screenStack.push(id);
+};
+window.goBack=function(){
+  if(screenStack.length<=1)return;
+  const cur=screenStack.pop();
+  document.getElementById(cur).classList.remove('active','slide-left');
+  const prev=screenStack[screenStack.length-1];
+  const prevEl=document.getElementById(prev);
+  if(prevEl){prevEl.classList.remove('slide-left');prevEl.classList.add('active');}
+};
+
+// ── THEME ─────────────────────────────────────────────────
+function applyTheme(t){
+  document.documentElement.dataset.theme=t;
+  const tgl=document.getElementById('themeToggle');
+  if(tgl){tgl.classList.toggle('on',t==='dark');}
+  localStorage.setItem('gicAppTheme',t);
+}
+window.toggleTheme=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+(function(){applyTheme(localStorage.getItem('gicAppTheme')||'dark');})();
+
+// ── TOAST ─────────────────────────────────────────────────
+let toastT;
+function mToast(msg,type='success'){const t=document.getElementById('mToast');t.textContent=msg;t.className='m-toast '+type+' show';clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2500);}
+
+// ── HELPERS ───────────────────────────────────────────────
+function statusClass(s){return s==='Active'?'active':s==='Completed'?'done':s==='Scheduled'?'scheduled':'pending';}
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// ── PWA SERVICE WORKER ────────────────────────────────────
+if('serviceWorker' in navigator){navigator.serviceWorker.register('service-worker.js').catch(()=>{});}
+</script>
+</body>
+</html>

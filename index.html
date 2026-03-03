@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GIC Broadband – Fiber Internet in Aurangabad</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<!-- Google Identity Services -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root {
+  --p1: #7c3aed;
+  --p2: #4f46e5;
+  --p3: #06b6d4;
+  --acc: #a855f7;
+  --glow: rgba(124,58,237,0.4);
+  --glass: rgba(255,255,255,0.05);
+  --glass-border: rgba(255,255,255,0.12);
+  --bg: #080812;
+  --bg2: #0d0d1e;
+  --bg3: #12122a;
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --card: rgba(15,15,35,0.8);
+  --success: #10b981;
+  --danger: #ef4444;
+  --radius: 20px;
+  --shadow: 0 25px 50px rgba(0,0,0,0.5);
+}
+[data-theme="light"] {
+  --bg: #f0f0ff;
+  --bg2: #e8e8ff;
+  --bg3: #dcdcff;
+  --text: #1e1b4b;
+  --text2: #4c4f69;
+  --card: rgba(255,255,255,0.7);
+  --glass: rgba(255,255,255,0.6);
+  --glass-border: rgba(124,58,237,0.2);
+  --glow: rgba(124,58,237,0.2);
+  --shadow: 0 25px 50px rgba(124,58,237,0.15);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;transition:background 0.4s,color 0.4s}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(124,58,237,0.25) 0%,transparent 70%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(79,70,229,0.15) 0%,transparent 60%);pointer-events:none;z-index:0}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--p1);border-radius:3px}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;background:rgba(8,8,18,0.7);backdrop-filter:blur(20px);border-bottom:1px solid var(--glass-border);transition:background 0.4s;height:auto;overflow:visible}
+[data-theme="light"] .navbar{background:rgba(240,240,255,0.8)}
+.logo{font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,var(--p3),var(--acc));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1px}
+.logo span{font-family:'Space Mono',monospace}
+.nav-links{display:flex;gap:1.5rem;list-style:none}
+.nav-links a{color:var(--text2);text-decoration:none;font-weight:500;font-size:0.9rem;transition:color 0.3s;letter-spacing:0.3px}
+.nav-links a:hover{color:var(--acc)}
+.nav-right{display:flex;align-items:center;gap:0.75rem}
+.theme-toggle{background:var(--glass);border:1px solid var(--glass-border);color:var(--text);width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:1rem;transition:all 0.3s;display:flex;align-items:center;justify-content:center}
+.theme-toggle:hover{background:var(--p1);border-color:var(--p1)}
+.nav-cta{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:none;padding:0.5rem 1.2rem;border-radius:50px;font-weight:600;cursor:pointer;font-size:0.875rem;transition:all 0.3s;font-family:'Outfit',sans-serif}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 25px var(--glow)}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:5px}
+.hamburger span{width:24px;height:2px;background:var(--text);border-radius:2px;transition:all 0.3s}
+.mobile-menu{display:none;position:fixed;inset:0;background:var(--bg);z-index:999;flex-direction:column;align-items:center;justify-content:center;gap:2rem}
+.mobile-menu.open{display:flex}
+.mobile-menu a{color:var(--text);text-decoration:none;font-size:1.5rem;font-weight:600;transition:color 0.3s}
+.mobile-menu a:hover{color:var(--acc)}
+.mobile-close{position:absolute;top:2rem;right:2rem;font-size:2rem;background:none;border:none;color:var(--text);cursor:pointer}
+
+/* GOOGLE SIGN-IN BTN in nav */
+.nav-google-btn{display:flex;align-items:center;gap:0.5rem;background:var(--glass);border:1px solid var(--glass-border);color:var(--text);padding:0.4rem 0.9rem;border-radius:50px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:0.8rem;font-weight:600;transition:all 0.3s;white-space:nowrap}
+.nav-google-btn:hover{background:rgba(255,255,255,0.1);border-color:var(--acc)}
+.nav-google-btn img{width:16px;height:16px}
+.nav-user{display:flex;align-items:center;gap:0.6rem;background:var(--glass);border:1px solid var(--glass-border);padding:0.35rem 0.9rem;border-radius:50px;font-size:0.82rem;font-weight:600;cursor:pointer;color:var(--text)}
+.nav-user img{width:24px;height:24px;border-radius:50%}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:8rem 2rem 4rem;position:relative;overflow:hidden}
+.hero-bg-orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none}
+.orb1{width:500px;height:500px;background:radial-gradient(circle,rgba(124,58,237,0.3),transparent);top:-100px;left:-100px;animation:floatOrb 8s ease-in-out infinite}
+.orb2{width:400px;height:400px;background:radial-gradient(circle,rgba(6,182,212,0.2),transparent);bottom:-50px;right:-50px;animation:floatOrb 10s ease-in-out infinite reverse}
+.orb3{width:300px;height:300px;background:radial-gradient(circle,rgba(168,85,247,0.2),transparent);top:50%;left:60%;animation:floatOrb 12s ease-in-out infinite}
+@keyframes floatOrb{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-20px) scale(1.05)}66%{transform:translate(-20px,30px) scale(0.95)}}
+.hero-content{text-align:center;max-width:900px;position:relative;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:0.5rem;background:var(--glass);border:1px solid var(--glass-border);padding:0.4rem 1rem;border-radius:50px;font-size:0.8rem;color:var(--p3);margin-bottom:2rem;animation:fadeDown 0.8s ease}
+.hero-badge::before{content:'';width:8px;height:8px;background:var(--success);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.3)}}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);font-weight:900;line-height:1.1;margin-bottom:1.5rem;animation:fadeUp 0.8s 0.1s both}
+.hero h1 .grad{background:linear-gradient(135deg,var(--p3) 0%,var(--acc) 50%,var(--p1) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200%;animation:gradShift 4s linear infinite}
+@keyframes gradShift{0%{background-position:0%}100%{background-position:200%}}
+.hero p{font-size:1.15rem;color:var(--text2);margin-bottom:2.5rem;line-height:1.7;animation:fadeUp 0.8s 0.2s both}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:4rem;animation:fadeUp 0.8s 0.3s both}
+.btn-primary{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:none;padding:0.9rem 2rem;border-radius:50px;font-weight:700;cursor:pointer;font-size:1rem;transition:all 0.3s;font-family:'Outfit',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:0.5rem}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 15px 40px var(--glow)}
+.btn-secondary{background:var(--glass);border:1px solid var(--glass-border);color:var(--text);padding:0.9rem 2rem;border-radius:50px;font-weight:600;cursor:pointer;font-size:1rem;transition:all 0.3s;font-family:'Outfit',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:0.5rem;backdrop-filter:blur(10px)}
+.btn-secondary:hover{background:var(--glass-border);transform:translateY(-3px)}
+.stats-row{display:flex;justify-content:center;gap:3rem;flex-wrap:wrap;animation:fadeUp 0.8s 0.4s both}
+.stat{text-align:center}
+.stat-num{font-size:2.2rem;font-weight:800;background:linear-gradient(135deg,var(--p3),var(--acc));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:'Space Mono',monospace}
+.stat-label{font-size:0.85rem;color:var(--text2);margin-top:0.2rem}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTIONS */
+section{padding:6rem 2rem;position:relative;z-index:1;overflow:hidden}
+.section-header{text-align:center;margin-bottom:4rem}
+.section-tag{display:inline-block;background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(6,182,212,0.2));border:1px solid rgba(124,58,237,0.4);color:var(--acc);padding:0.3rem 1rem;border-radius:50px;font-size:0.8rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:1rem}
+.section-title{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;margin-bottom:1rem;line-height:1.2}
+.section-sub{color:var(--text2);max-width:600px;margin:0 auto;line-height:1.7}
+.container{max-width:1200px;margin:0 auto}
+
+/* PLANS */
+#plans{background:var(--bg2)}
+.plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1.5rem;margin-bottom:4rem}
+.plan-card{background:var(--card);border:1px solid var(--glass-border);border-radius:var(--radius);padding:2rem 1.5rem;text-align:center;transition:all 0.4s;position:relative;overflow:hidden;backdrop-filter:blur(10px)}
+.plan-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,58,237,0.05),rgba(6,182,212,0.05));opacity:0;transition:opacity 0.4s}
+.plan-card:hover{transform:translateY(-10px);border-color:var(--acc);box-shadow:0 20px 50px var(--glow)}
+.plan-card:hover::before{opacity:1}
+.plan-card.popular{border-color:var(--acc);box-shadow:0 0 30px rgba(168,85,247,0.3)}
+.popular-badge{position:absolute;top:0;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--acc),var(--p1));color:#fff;font-size:0.7rem;font-weight:700;padding:0.25rem 1rem;border-radius:0 0 10px 10px;text-transform:uppercase;letter-spacing:0.5px}
+.plan-speed{font-size:2.5rem;font-weight:900;background:linear-gradient(135deg,var(--p3),var(--acc));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:'Space Mono',monospace;line-height:1}
+.plan-speed-unit{font-size:0.9rem;color:var(--text2);font-weight:600;margin-bottom:0.5rem}
+.plan-price{font-size:2rem;font-weight:800;color:var(--text);margin:1rem 0 0.25rem}
+.plan-price span{font-size:1rem;font-weight:500;color:var(--text2)}
+.plan-tag{font-size:0.75rem;color:var(--text2);margin-bottom:1.5rem}
+.plan-features{list-style:none;font-size:0.85rem;color:var(--text2);text-align:left;margin-bottom:1.5rem}
+.plan-features li{padding:0.3rem 0;display:flex;align-items:center;gap:0.5rem}
+.plan-features li::before{content:'✓';color:var(--success);font-weight:700}
+.plan-btn{width:100%;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:none;padding:0.7rem;border-radius:50px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;transition:all 0.3s;font-size:0.9rem}
+.plan-btn:hover{box-shadow:0 8px 25px var(--glow)}
+
+/* TABLE */
+.comparison-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--radius);overflow:hidden;backdrop-filter:blur(10px)}
+.comparison-table th{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;padding:1rem;font-weight:700;text-align:left}
+.comparison-table td{padding:1rem;border-bottom:1px solid var(--glass-border);font-size:0.9rem;color:var(--text2)}
+.comparison-table tr:last-child td{border-bottom:none}
+.comparison-table tr:hover td{background:rgba(124,58,237,0.05)}
+.comparison-table td:first-child{font-weight:700;color:var(--text)}
+.badge-pop{background:linear-gradient(135deg,var(--acc),var(--p1));color:#fff;font-size:0.65rem;padding:0.1rem 0.5rem;border-radius:50px;margin-left:0.5rem;font-weight:700}
+.table-wrap{overflow-x:auto;border-radius:var(--radius);margin-top:3rem}
+
+/* FEATURES */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem}
+.feature-card{background:var(--card);border:1px solid var(--glass-border);border-radius:var(--radius);padding:2rem;display:flex;gap:1.5rem;align-items:flex-start;transition:all 0.4s;backdrop-filter:blur(10px);position:relative;overflow:hidden}
+.feature-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--p1),var(--p3));transform:scaleX(0);transition:transform 0.4s;transform-origin:left}
+.feature-card:hover{transform:translateY(-5px);box-shadow:0 15px 40px rgba(0,0,0,0.3)}
+.feature-card:hover::after{transform:scaleX(1)}
+.feature-icon{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(6,182,212,0.2));border:1px solid rgba(124,58,237,0.3);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;transition:all 0.3s}
+.feature-card:hover .feature-icon{background:linear-gradient(135deg,var(--p1),var(--p2));border-color:transparent;box-shadow:0 8px 25px var(--glow)}
+.feature-title{font-weight:700;font-size:1.05rem;margin-bottom:0.4rem}
+.feature-desc{font-size:0.875rem;color:var(--text2);line-height:1.6}
+
+/* COVERAGE */
+#coverage{background:var(--bg3)}
+.pincode-card{max-width:600px;margin:0 auto;background:var(--card);border:1px solid var(--glass-border);border-radius:var(--radius);padding:3rem;backdrop-filter:blur(20px);position:relative;z-index:10}
+.pincode-input-wrap{display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.pincode-input{flex:1;min-width:200px;background:var(--glass);border:1px solid var(--glass-border);border-radius:50px;padding:0.9rem 1.5rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:1rem;outline:none;transition:border-color 0.3s}
+.pincode-input:focus{border-color:var(--acc)}
+.pincode-input::placeholder{color:var(--text2)}
+.pincode-btn{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:none;padding:0.9rem 2rem;border-radius:50px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;font-size:1rem;transition:all 0.3s;white-space:nowrap}
+.pincode-btn:hover{box-shadow:0 8px 25px var(--glow)}
+.pincode-result{padding:1.5rem;border-radius:12px;font-weight:600;font-size:1.05rem;display:none;align-items:center;gap:0.75rem;animation:fadeUp 0.4s ease}
+.pincode-result.available{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:var(--success);display:flex}
+.pincode-result.unavailable{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--danger);display:flex}
+.pincode-list{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--glass-border)}
+.pincode-list p{font-size:0.875rem;color:var(--text2);margin-bottom:0.75rem}
+.pincode-chips{display:flex;flex-wrap:wrap;gap:0.5rem}
+.chip{background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.3);color:var(--acc);padding:0.3rem 0.75rem;border-radius:50px;font-size:0.8rem;font-weight:600;font-family:'Space Mono',monospace;cursor:pointer;transition:all 0.2s}
+.chip:hover{background:rgba(124,58,237,0.35);border-color:var(--acc);transform:translateY(-2px)}
+
+/* CONTACT */
+.contact-wrap{display:grid;grid-template-columns:1fr 1fr;gap:4rem;max-width:1000px;margin:0 auto;align-items:start}
+.contact-info{position:sticky;top:7rem}
+.contact-info h3{font-size:1.5rem;font-weight:700;margin-bottom:1rem}
+.contact-info p{color:var(--text2);line-height:1.7;margin-bottom:2rem}
+.contact-detail{display:flex;gap:1rem;align-items:center;margin-bottom:1rem;padding:1rem;background:var(--card);border:1px solid var(--glass-border);border-radius:12px;backdrop-filter:blur(10px);transition:all 0.3s}
+a.contact-detail:hover{border-color:var(--acc);box-shadow:0 4px 20px var(--glow)}
+.contact-detail i{width:40px;height:40px;background:linear-gradient(135deg,var(--p1),var(--p2));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.contact-form{background:var(--card);border:1px solid var(--glass-border);border-radius:var(--radius);padding:2.5rem;backdrop-filter:blur(20px);position:relative;z-index:10}
+.form-group{margin-bottom:1.5rem}
+.form-group label{display:block;font-size:0.875rem;font-weight:600;margin-bottom:0.5rem;color:var(--text2)}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--glass);border:1px solid var(--glass-border);border-radius:12px;padding:0.85rem 1.2rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.95rem;outline:none;transition:border-color 0.3s;resize:none}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--acc)}
+.form-group input::placeholder,.form-group textarea::placeholder{color:var(--text2)}
+.form-group select option{background:var(--bg)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.submit-btn{width:100%;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:none;padding:1rem;border-radius:50px;font-weight:700;cursor:pointer;font-size:1rem;font-family:'Outfit',sans-serif;transition:all 0.3s;display:flex;align-items:center;justify-content:center;gap:0.5rem}
+.submit-btn:hover{transform:translateY(-3px);box-shadow:0 10px 30px var(--glow)}
+.submit-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+.success-msg{display:none;padding:1.5rem;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:12px;text-align:center;color:var(--success);font-weight:600;animation:fadeUp 0.5s ease}
+.success-msg i{font-size:2rem;display:block;margin-bottom:0.5rem}
+
+/* ABOUT */
+#about{background:var(--bg3)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;max-width:1100px;margin:0 auto}
+.about-card{background:var(--card);border:1px solid var(--glass-border);border-radius:var(--radius);padding:2.5rem;backdrop-filter:blur(10px)}
+.about-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem}
+.about-stat-item{background:var(--glass);border:1px solid var(--glass-border);border-radius:12px;padding:1.2rem;text-align:center}
+.about-stat-num{font-size:1.8rem;font-weight:800;background:linear-gradient(135deg,var(--p3),var(--acc));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:'Space Mono',monospace}
+.about-stat-label{font-size:0.75rem;color:var(--text2);margin-top:0.2rem}
+.about-text h3{font-size:1.3rem;font-weight:700;margin-bottom:0.75rem}
+.about-text p{color:var(--text2);line-height:1.8;margin-bottom:1.5rem}
+.about-values{display:flex;flex-direction:column;gap:0.75rem}
+.about-value{display:flex;gap:0.75rem;align-items:flex-start;padding:1rem;background:var(--glass);border:1px solid var(--glass-border);border-radius:12px}
+.about-value-icon{color:var(--acc);font-size:1rem;margin-top:0.1rem;flex-shrink:0}
+
+/* FAQ */
+.faq-list{max-width:800px;margin:0 auto;display:flex;flex-direction:column;gap:0.75rem}
+.faq-item{background:var(--card);border:1px solid var(--glass-border);border-radius:12px;overflow:hidden;backdrop-filter:blur(10px)}
+.faq-question{width:100%;background:none;border:none;color:var(--text);padding:1.2rem 1.5rem;text-align:left;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;font-size:0.95rem;display:flex;justify-content:space-between;align-items:center;transition:color 0.3s}
+.faq-question:hover{color:var(--acc)}
+.faq-question i{transition:transform 0.3s;color:var(--text2);flex-shrink:0;margin-left:1rem}
+.faq-item.open .faq-question i{transform:rotate(180deg)}
+.faq-answer{max-height:0;overflow:hidden;transition:max-height 0.4s ease,padding 0.3s}
+.faq-item.open .faq-answer{max-height:300px;padding:0 1.5rem 1.5rem}
+.faq-answer p{color:var(--text2);line-height:1.7;font-size:0.9rem}
+
+/* FOOTER */
+footer{background:var(--bg2);border-top:1px solid var(--glass-border);padding:4rem 2rem 2rem}
+.footer-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
+.footer-brand .logo{font-size:1.5rem}
+.footer-brand p{color:var(--text2);font-size:0.875rem;line-height:1.7;margin-top:1rem;max-width:280px}
+.footer-social{display:flex;gap:0.75rem;margin-top:1.5rem}
+.social-btn{width:36px;height:36px;border-radius:50%;background:var(--glass);border:1px solid var(--glass-border);display:flex;align-items:center;justify-content:center;color:var(--text2);text-decoration:none;transition:all 0.3s;font-size:0.85rem}
+.social-btn:hover{background:var(--p1);border-color:var(--p1);color:#fff;transform:translateY(-3px)}
+.footer-col h4{font-size:0.875rem;font-weight:700;color:var(--text);margin-bottom:1.2rem;text-transform:uppercase;letter-spacing:0.5px}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:0.6rem}
+.footer-col a{color:var(--text2);text-decoration:none;font-size:0.875rem;transition:color 0.3s}
+.footer-col a:hover{color:var(--acc)}
+.footer-bottom{max-width:1200px;margin:0 auto;padding-top:2rem;border-top:1px solid var(--glass-border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.footer-bottom p{color:var(--text2);font-size:0.8rem}
+
+.whatsapp-float{position:fixed;bottom:2rem;right:2rem;z-index:500;width:60px;height:60px;background:#25d366;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#fff;box-shadow:0 8px 25px rgba(37,211,102,0.5);transition:all 0.3s;text-decoration:none}
+.whatsapp-float:hover{transform:scale(1.1);box-shadow:0 12px 30px rgba(37,211,102,0.6)}
+
+/* MODAL (auth) */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:2000;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.modal-bg.open{display:flex}
+.modal-box{background:var(--bg2);border:1px solid var(--glass-border);border-radius:var(--radius);padding:2.5rem;width:100%;max-width:400px;position:relative;animation:fadeUp 0.3s ease}
+.modal-close-btn{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--text2);font-size:1.4rem;cursor:pointer}
+.modal-title{font-size:1.3rem;font-weight:800;margin-bottom:0.5rem}
+.modal-sub{color:var(--text2);font-size:0.875rem;margin-bottom:1.5rem}
+.or-div{display:flex;align-items:center;gap:0.75rem;margin:1.25rem 0;color:var(--text2);font-size:0.8rem}
+.or-div::before,.or-div::after{content:'';flex:1;height:1px;background:var(--glass-border)}
+.auth-inp{width:100%;background:var(--glass);border:1px solid var(--glass-border);border-radius:12px;padding:0.8rem 1.1rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.9rem;outline:none;margin-bottom:0.75rem;transition:border-color 0.3s}
+.auth-inp:focus{border-color:var(--acc)}
+.auth-inp::placeholder{color:var(--text2)}
+.auth-btn{width:100%;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:none;padding:0.85rem;border-radius:50px;font-weight:700;cursor:pointer;font-size:0.95rem;font-family:'Outfit',sans-serif;transition:all 0.3s}
+.auth-btn:hover{box-shadow:0 8px 25px var(--glow)}
+.auth-err{color:var(--danger);font-size:0.82rem;margin-bottom:0.75rem;padding:0.6rem 1rem;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:8px;display:none}
+/* Google one-tap style button */
+.google-signin-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:0.75rem;background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:50px;padding:0.75rem 1rem;font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+.google-signin-btn:hover{box-shadow:0 2px 12px rgba(0,0,0,0.2);background:#f8f8f8}
+
+/* TOAST */
+.toast{position:fixed;bottom:6rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card);border:1px solid var(--glass-border);border-radius:50px;padding:0.75rem 1.75rem;font-size:0.9rem;font-weight:600;z-index:3000;opacity:0;transition:all 0.3s;backdrop-filter:blur(20px);pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{border-color:rgba(16,185,129,0.5);color:var(--success)}
+.toast.error{border-color:rgba(239,68,68,0.4);color:var(--danger)}
+
+.fade-in{opacity:0;transform:translateY(20px);transition:opacity 0.6s,transform 0.6s}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .contact-wrap{grid-template-columns:1fr}
+  .about-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .form-row{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr}
+  .plans-grid{grid-template-columns:1fr 1fr}
+  .nav-google-btn span{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH MODAL -->
+<div class="modal-bg" id="authModal">
+  <div class="modal-box">
+    <button class="modal-close-btn" onclick="closeAuth()"><i class="fas fa-times"></i></button>
+    <div class="modal-title" id="authTitle">Sign In</div>
+    <div class="modal-sub" id="authSub">Sign in to manage your GIC account</div>
+    <div class="auth-err" id="authErr"></div>
+
+    <!-- Google Sign-In button -->
+    <button class="google-signin-btn" onclick="googleSignIn()">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
+      Continue with Google
+    </button>
+
+    <div class="or-div">or</div>
+
+    <input class="auth-inp" id="authEmail" type="email" placeholder="Email address"/>
+    <input class="auth-inp" id="authPass" type="password" placeholder="Password"/>
+    <button class="auth-btn" id="authSubmitBtn" onclick="emailSignIn()">Sign In</button>
+    <div style="text-align:center;margin-top:1rem;font-size:0.82rem;color:var(--text2)">
+      <span id="authSwitch">Don't have an account? <a href="#" onclick="switchAuthMode(event)" style="color:var(--acc);font-weight:600">Sign Up</a></span>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" onclick="closeMobile()"><i class="fas fa-times"></i></button>
+  <a href="#home" onclick="closeMobile()">Home</a>
+  <a href="#plans" onclick="closeMobile()">Plans</a>
+  <a href="#coverage" onclick="closeMobile()">Coverage</a>
+  <a href="#features" onclick="closeMobile()">Features</a>
+  <a href="#contact" onclick="closeMobile()">Contact</a>
+  <a href="#about" onclick="closeMobile()">About</a>
+  <a href="#faq" onclick="closeMobile()">FAQ</a>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="logo"><span>GIC</span> Broadband</div>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#plans">Plans</a></li>
+    <li><a href="#coverage">Coverage</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn"><i class="fas fa-moon"></i></button>
+    <!-- Auth UI injected here -->
+    <div id="navAuthArea">
+      <button class="nav-google-btn" onclick="openAuth()">
+        <svg width="16" height="16" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
+        <span>Sign In</span>
+      </button>
+    </div>
+    <a href="#contact"><button class="nav-cta">Book Now</button></a>
+    <div class="hamburger" onclick="openMobile()"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg-orb orb1"></div>
+  <div class="hero-bg-orb orb2"></div>
+  <div class="hero-bg-orb orb3"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><i class="fas fa-circle"></i>Aurangabad's Fastest Growing ISP</div>
+    <h1>GIC Broadband – <br><span class="grad">Future-Ready Fiber</span><br>Internet in Aurangabad.</h1>
+    <p>Trusted by <strong>450+ Users</strong>. Zero Downtime. Same-Day Support.<br>Lightning-fast fiber internet that keeps you ahead.</p>
+    <div class="hero-btns">
+      <a href="#contact" class="btn-primary"><i class="fas fa-gift"></i>Get 1 Month Free</a>
+      <a href="#plans" class="btn-secondary"><i class="fas fa-rocket"></i>View Plans</a>
+    </div>
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-num" data-target="450" data-suffix="+">0</div>
+        <div class="stat-label">Customers</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" data-target="99" data-suffix="%">0</div>
+        <div class="stat-label">Uptime</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" data-target="1" data-suffix=" Gbps">0</div>
+        <div class="stat-label">Ready Network</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" data-target="24" data-suffix="/7">0</div>
+        <div class="stat-label">Support</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLANS -->
+<section id="plans">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">Pricing</div>
+      <h2 class="section-title">Broadband Plans for Everyone</h2>
+      <p class="section-sub">All plans are unlimited with no data caps. Pick your speed and enjoy uninterrupted internet.</p>
+    </div>
+    <div class="plans-grid fade-in">
+      <div class="plan-card">
+        <div class="plan-speed">40</div><div class="plan-speed-unit">Mbps</div>
+        <div class="plan-price">₹499<span>/mo</span></div><div class="plan-tag">Unlimited Data</div>
+        <ul class="plan-features"><li>Unlimited Data</li><li>24/7 Support</li><li>Free Installation</li></ul>
+        <button class="plan-btn" onclick="selectPlan('40 Mbps – ₹499')">Get Started</button>
+      </div>
+      <div class="plan-card">
+        <div class="plan-speed">75</div><div class="plan-speed-unit">Mbps</div>
+        <div class="plan-price">₹699<span>/mo</span></div><div class="plan-tag">Unlimited Data</div>
+        <ul class="plan-features"><li>Unlimited Data</li><li>24/7 Support</li><li>Free Installation</li></ul>
+        <button class="plan-btn" onclick="selectPlan('75 Mbps – ₹699')">Get Started</button>
+      </div>
+      <div class="plan-card popular">
+        <div class="popular-badge">⭐ Most Popular</div>
+        <div class="plan-speed" style="margin-top:1rem">150</div><div class="plan-speed-unit">Mbps</div>
+        <div class="plan-price">₹899<span>/mo</span></div><div class="plan-tag">Unlimited Data</div>
+        <ul class="plan-features"><li>Unlimited Data</li><li>24/7 Priority Support</li><li>Free Installation</li><li>Best Value</li></ul>
+        <button class="plan-btn" onclick="selectPlan('150 Mbps – ₹899 (Popular)')">Get Started</button>
+      </div>
+      <div class="plan-card">
+        <div class="plan-speed">300</div><div class="plan-speed-unit">Mbps</div>
+        <div class="plan-price">₹1199<span>/mo</span></div><div class="plan-tag">Unlimited Data</div>
+        <ul class="plan-features"><li>Unlimited Data</li><li>24/7 Support</li><li>Free Installation</li><li>Low Latency</li></ul>
+        <button class="plan-btn" onclick="selectPlan('300 Mbps – ₹1199')">Get Started</button>
+      </div>
+      <div class="plan-card">
+        <div class="plan-speed">500</div><div class="plan-speed-unit">Mbps</div>
+        <div class="plan-price">₹1499<span>/mo</span></div><div class="plan-tag">Unlimited Data</div>
+        <ul class="plan-features"><li>Unlimited Data</li><li>24/7 Priority Support</li><li>Free Installation</li><li>Gaming Ready</li></ul>
+        <button class="plan-btn" onclick="selectPlan('500 Mbps – ₹1499')">Get Started</button>
+      </div>
+      <div class="plan-card">
+        <div class="plan-speed" style="font-size:2rem">1 Gbps</div><div class="plan-speed-unit" style="margin-bottom:.5rem">Ultra Speed</div>
+        <div class="plan-price">₹1999<span>/mo</span></div><div class="plan-tag">Unlimited Data</div>
+        <ul class="plan-features"><li>Unlimited Data</li><li>Dedicated Support</li><li>Free Installation</li><li>Enterprise Grade</li></ul>
+        <button class="plan-btn" onclick="selectPlan('1 Gbps – ₹1999')">Get Started</button>
+      </div>
+    </div>
+    <div class="table-wrap fade-in">
+      <table class="comparison-table">
+        <thead><tr><th>Speed</th><th>Monthly Price</th><th>Data</th><th>Support</th><th>Installation</th></tr></thead>
+        <tbody>
+          <tr><td>40 Mbps</td><td>₹499/mo</td><td>Unlimited</td><td>24/7</td><td>Free*</td></tr>
+          <tr><td>75 Mbps</td><td>₹699/mo</td><td>Unlimited</td><td>24/7</td><td>Free*</td></tr>
+          <tr><td>150 Mbps <span class="badge-pop">Popular</span></td><td>₹899/mo</td><td>Unlimited</td><td>24/7 Priority</td><td>Free*</td></tr>
+          <tr><td>300 Mbps</td><td>₹1,199/mo</td><td>Unlimited</td><td>24/7</td><td>Free*</td></tr>
+          <tr><td>500 Mbps</td><td>₹1,499/mo</td><td>Unlimited</td><td>24/7 Priority</td><td>Free*</td></tr>
+          <tr><td>1 Gbps</td><td>₹1,999/mo</td><td>Unlimited</td><td>Dedicated</td><td>Free*</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- COVERAGE -->
+<section id="coverage">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">Coverage</div>
+      <h2 class="section-title">Check Pincode Availability</h2>
+      <p class="section-sub">Enter your pincode or use auto-detect to see if GIC Broadband is available in your area.</p>
+    </div>
+    <div class="pincode-card fade-in">
+      <div class="pincode-input-wrap">
+        <input type="text" class="pincode-input" id="pincodeInput" placeholder="Enter your pincode (e.g. 431001)" maxlength="6">
+        <button class="pincode-btn" onclick="checkPincode()">Check Now</button>
+      </div>
+      <button onclick="detectAndCheck()" style="background:var(--glass);border:1px solid var(--glass-border);color:var(--text2);padding:0.6rem 1.4rem;border-radius:50px;font-family:'Outfit',sans-serif;font-size:0.85rem;cursor:pointer;display:inline-flex;align-items:center;gap:0.5rem;margin-bottom:1rem;transition:all 0.3s" id="autoDetectBtn">
+        <i class="fas fa-location-crosshairs"></i> Auto-Detect My Location
+      </button>
+      <div class="pincode-result" id="pincodeResult"></div>
+      <div id="locationStatusMsg" style="font-size:0.82rem;color:var(--text2);margin-top:0.5rem;display:none"></div>
+      <div class="pincode-list">
+        <p>Currently serving these pincodes:</p>
+        <div class="pincode-chips" id="pincodeChips">
+          <span class="chip" onclick="fillPincode('431001')">431001</span>
+          <span class="chip" onclick="fillPincode('431002')">431002</span>
+          <span class="chip" onclick="fillPincode('431003')">431003</span>
+          <span class="chip" onclick="fillPincode('431005')">431005</span>
+          <span class="chip" onclick="fillPincode('431007')">431007</span>
+          <span class="chip" onclick="fillPincode('431008')">431008</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">Why GIC</div>
+      <h2 class="section-title">Premium Features, Zero Compromise</h2>
+      <p class="section-sub">Everything you need for seamless, high-speed internet at home or business.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card fade-in"><div class="feature-icon">🎮</div><div><div class="feature-title">Low Latency for Gamers</div><div class="feature-desc">Experience ultra-low ping rates optimized for online gaming. Dominate without lag interruptions.</div></div></div>
+      <div class="feature-card fade-in"><div class="feature-icon">🔧</div><div><div class="feature-title">Free Installation*</div><div class="feature-desc">Get connected without any setup costs. Our expert technicians handle everything for you. (T&C apply)</div></div></div>
+      <div class="feature-card fade-in"><div class="feature-icon">🛎️</div><div><div class="feature-title">24/7 Support</div><div class="feature-desc">Round-the-clock customer support via WhatsApp, call, and chat. We're always here for you.</div></div></div>
+      <div class="feature-card fade-in"><div class="feature-icon">🔆</div><div><div class="feature-title">Fiber-to-Home</div><div class="feature-desc">Pure optical fiber directly to your home for maximum speed stability and future-proof connectivity.</div></div></div>
+      <div class="feature-card fade-in"><div class="feature-icon">⚡</div><div><div class="feature-title">1 Gbps Ready Network</div><div class="feature-desc">Our infrastructure supports gigabit speeds — upgrade anytime without rewiring your home.</div></div></div>
+      <div class="feature-card fade-in"><div class="feature-icon">🔋</div><div><div class="feature-title">Stable During Power Cuts</div><div class="feature-desc">Battery backup on our OLTs ensures connectivity even during local power outages.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT / INSTALLATION FORM -->
+<section id="contact">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">Connect</div>
+      <h2 class="section-title">Book Your Installation</h2>
+      <p class="section-sub">Fill in your details and our team will get in touch within 2 hours.</p>
+    </div>
+    <div class="contact-wrap">
+      <div class="contact-info fade-in">
+        <h3>Get Connected Today</h3>
+        <p>Join 450+ happy customers in Aurangabad. Same-day installation available for most pincodes.</p>
+        <a href="tel:+917028099480" class="contact-detail" style="text-decoration:none;color:inherit;cursor:pointer;display:flex">
+          <i class="fas fa-phone"></i>
+          <div><div style="font-weight:600">Call Us</div><div style="color:var(--text2);font-size:.9rem">+91 70280 99480</div></div>
+        </a>
+        <a href="https://wa.me/917028099480" class="contact-detail" target="_blank" style="text-decoration:none;color:inherit;cursor:pointer;display:flex">
+          <i class="fab fa-whatsapp"></i>
+          <div><div style="font-weight:600">WhatsApp</div><div style="color:var(--text2);font-size:.9rem">+91 70280 99480</div></div>
+        </a>
+        <div class="contact-detail">
+          <i class="fas fa-location-dot"></i>
+          <div><div style="font-weight:600">Service Area</div><div style="color:var(--text2);font-size:.9rem">Aurangabad, Maharashtra</div></div>
+        </div>
+        <div class="contact-detail">
+          <i class="fas fa-clock"></i>
+          <div><div style="font-weight:600">Working Hours</div><div style="color:var(--text2);font-size:.9rem">Mon–Sun: 9 AM – 9 PM</div></div>
+        </div>
+      </div>
+      <div class="fade-in">
+        <div class="contact-form" id="contactForm">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="f_name" placeholder="Your full name">
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="f_email" placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label>Full Address *</label>
+            <textarea id="f_address" rows="3" placeholder="House/Flat No., Street, Area..."></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Landmark</label>
+              <input type="text" id="f_landmark" placeholder="Near landmark">
+            </div>
+            <div class="form-group">
+              <label>Pincode *</label>
+              <input type="text" id="f_pincode" placeholder="431001" maxlength="6">
+              <button type="button" onclick="detectLocation()" id="detectBtn" style="margin-top:0.5rem;width:100%;background:var(--glass);border:1px solid var(--glass-border);color:var(--text2);padding:0.5rem 1rem;border-radius:50px;font-family:'Outfit',sans-serif;font-size:0.8rem;cursor:pointer;transition:all 0.3s;display:flex;align-items:center;justify-content:center;gap:0.4rem;">
+                <i class="fas fa-location-crosshairs"></i> Auto-Detect My Location
+              </button>
+              <div id="locationMsg" style="font-size:0.78rem;margin-top:0.4rem;color:var(--text2);display:none;"></div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Phone Number *</label>
+              <input type="tel" id="f_phone" placeholder="+91 XXXXX XXXXX" maxlength="13">
+            </div>
+            <div class="form-group">
+              <label>Plan Interest</label>
+              <select id="f_plan">
+                <option value="">Select a plan</option>
+                <option>40 Mbps – ₹499</option>
+                <option>75 Mbps – ₹699</option>
+                <option>150 Mbps – ₹899 (Popular)</option>
+                <option>300 Mbps – ₹1199</option>
+                <option>500 Mbps – ₹1499</option>
+                <option>1 Gbps – ₹1999</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Installation Type</label>
+            <select id="f_installType">
+              <option value="Home">Home (Residential)</option>
+              <option value="Business">Business / Office</option>
+              <option value="Shop">Shop / Retail</option>
+            </select>
+          </div>
+          <button class="submit-btn" id="submitBtn" onclick="submitForm()">
+            <i class="fas fa-paper-plane"></i>Book Installation
+          </button>
+        </div>
+        <div class="success-msg" id="successMsg">
+          <i class="fas fa-circle-check"></i>
+          <strong>Booking Confirmed!</strong><br>
+          Our team will contact you within 2 hours. Thank you for choosing GIC Broadband!
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-text fade-in">
+        <div class="section-tag" style="text-align:left;display:inline-block">About Us</div>
+        <h2 class="section-title" style="text-align:left;margin-top:1rem">Built for Aurangabad, Powered by Fiber</h2>
+        <p>GIC Broadband was founded with a single mission: to bring world-class fiber internet to every home in Aurangabad. We're not just an ISP — we're your neighborhood's digital backbone.</p>
+        <p>Our team of local engineers works tirelessly to maintain our zero-downtime promise. We believe fast, reliable internet is not a luxury — it's a necessity.</p>
+        <div class="about-values">
+          <div class="about-value"><i class="fas fa-shield-halved about-value-icon"></i><div><strong>Reliability First</strong> — We maintain 99%+ uptime through redundant infrastructure and proactive monitoring.</div></div>
+          <div class="about-value"><i class="fas fa-heart about-value-icon"></i><div><strong>Community Focused</strong> — We're a local business that understands the specific needs of Aurangabad residents.</div></div>
+          <div class="about-value"><i class="fas fa-bolt about-value-icon"></i><div><strong>Speed is Non-Negotiable</strong> — From 40 Mbps to 1 Gbps, we deliver exactly what we promise.</div></div>
+        </div>
+      </div>
+      <div class="about-visual fade-in">
+        <div class="about-card">
+          <div style="text-align:center;margin-bottom:1.5rem">
+            <div class="logo" style="font-size:2rem;display:inline-block">GIC Broadband</div>
+            <p style="color:var(--text2);font-size:.9rem;margin-top:.5rem">Aurangabad's Trusted Fiber Network</p>
+          </div>
+          <div class="about-stat-grid">
+            <div class="about-stat-item"><div class="about-stat-num">450+</div><div class="about-stat-label">Happy Customers</div></div>
+            <div class="about-stat-item"><div class="about-stat-num">99%</div><div class="about-stat-label">Uptime SLA</div></div>
+            <div class="about-stat-item"><div class="about-stat-num">6</div><div class="about-stat-label">Pincodes Covered</div></div>
+            <div class="about-stat-item"><div class="about-stat-num">&lt;2hr</div><div class="about-stat-label">Support Response</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">FAQ</div>
+      <h2 class="section-title">Frequently Asked Questions</h2>
+      <p class="section-sub">Everything you need to know about GIC Broadband.</p>
+    </div>
+    <div class="faq-list fade-in">
+      <div class="faq-item"><button class="faq-question" onclick="toggleFAQ(this)">Is installation really free? <i class="fas fa-chevron-down"></i></button><div class="faq-answer"><p>Yes! Installation is free for new subscribers who sign up for a minimum 3-month plan. Standard conditions apply. Our technician will visit your home and set up the fiber connection at no cost.</p></div></div>
+      <div class="faq-item"><button class="faq-question" onclick="toggleFAQ(this)">How long does installation take? <i class="fas fa-chevron-down"></i></button><div class="faq-answer"><p>Installation typically takes 2–4 hours depending on your location and building type. In most areas within our covered pincodes, we offer same-day installation if you book before noon.</p></div></div>
+      <div class="faq-item"><button class="faq-question" onclick="toggleFAQ(this)">Is the data truly unlimited? <i class="fas fa-chevron-down"></i></button><div class="faq-answer"><p>Absolutely! All our plans offer unlimited data with no FUP (Fair Usage Policy). You can stream, download, game, and work without worrying about data caps or speed throttling.</p></div></div>
+      <div class="faq-item"><button class="faq-question" onclick="toggleFAQ(this)">How do I pay my monthly bill? <i class="fas fa-chevron-down"></i></button><div class="faq-answer"><p>You can pay via UPI, bank transfer, or cash to our team. We send monthly reminders via WhatsApp and offer auto-debit options for your convenience.</p></div></div>
+      <div class="faq-item"><button class="faq-question" onclick="toggleFAQ(this)">Can I upgrade my plan anytime? <i class="fas fa-chevron-down"></i></button><div class="faq-answer"><p>Yes! You can upgrade your plan anytime with just a WhatsApp message. The change is applied on your next billing cycle with the difference prorated for the remaining days.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="logo"><span>GIC</span> Broadband</span>
+      <p>Aurangabad's fastest growing fiber internet provider. Connecting homes and businesses with future-ready speeds.</p>
+      <div class="footer-social">
+        <a href="#" class="social-btn"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" class="social-btn"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="social-btn"><i class="fab fa-youtube"></i></a>
+        <a href="https://wa.me/917028099480" class="social-btn" target="_blank"><i class="fab fa-whatsapp"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul><li><a href="#home">Home</a></li><li><a href="#plans">Plans</a></li><li><a href="#coverage">Coverage</a></li><li><a href="#about">About Us</a></li></ul>
+    </div>
+    <div class="footer-col">
+      <h4>Plans</h4>
+      <ul><li><a href="#plans">40 Mbps – ₹499</a></li><li><a href="#plans">75 Mbps – ₹699</a></li><li><a href="#plans">150 Mbps – ₹899</a></li><li><a href="#plans">300 Mbps – ₹1199</a></li><li><a href="#plans">1 Gbps – ₹1999</a></li></ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul><li><a href="tel:+917028099480">+91 70280 99480</a></li><li><a href="https://wa.me/917028099480">WhatsApp Us</a></li><li><a href="#contact">Book Installation</a></li><li><a href="#faq">FAQ</a></li></ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 GIC Broadband. All rights reserved. | Aurangabad, Maharashtra</p>
+    <p style="color:var(--text2);font-size:.8rem">Designed with ❤️ for Aurangabad</p>
+  </div>
+</footer>
+
+<a href="https://wa.me/917028099480" class="whatsapp-float" target="_blank" title="Chat on WhatsApp">
+  <i class="fab fa-whatsapp"></i>
+</a>
+
+<!-- ════ FIREBASE + APP LOGIC ════ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getAuth, signInWithPopup, GoogleAuthProvider,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {
+  getFirestore, collection, addDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAsloVpyi_BGbsyCaJMsC5wgdr6OP2lnCc",
+  authDomain: "getincity-broadband.firebaseapp.com",
+  projectId: "getincity-broadband",
+  storageBucket: "getincity-broadband.firebasestorage.app",
+  messagingSenderId: "229100419221",
+  appId: "1:229100419221:web:d2a7419ed86935b878c39c"
+};
+const app      = initializeApp(firebaseConfig);
+const auth     = getAuth(app);
+const db       = getFirestore(app);
+const provider = new GoogleAuthProvider();
+provider.setCustomParameters({ client_id: '229100419221-7v066vd1im615s1qd8i6ui5madqeibtm.apps.googleusercontent.com' });
+
+const ADMIN_EMAIL = "admin@getincity.com";
+
+// ── Auth State ─────────────────────────────────────────────
+onAuthStateChanged(auth, user => {
+  const area = document.getElementById('navAuthArea');
+  if (user) {
+    const name = user.displayName || user.email.split('@')[0];
+    const pic  = user.photoURL;
+    area.innerHTML = `
+      <div class="nav-user" onclick="window.location.href='admin-dashboard.html'" title="Go to dashboard">
+        ${pic ? `<img src="${pic}" alt="avatar"/>` : `<i class="fas fa-user-circle" style="font-size:1.1rem;color:var(--acc)"></i>`}
+        <span>${name}</span>
+      </div>`;
+  } else {
+    area.innerHTML = `
+      <button class="nav-google-btn" onclick="openAuth()">
+        <svg width="16" height="16" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
+        <span>Sign In</span>
+      </button>`;
+  }
+});
+
+// ── Auth Modal ─────────────────────────────────────────────
+let authMode = 'signin'; // signin | signup
+window.openAuth  = () => { document.getElementById('authModal').classList.add('open'); document.getElementById('authErr').style.display='none'; };
+window.closeAuth = () => document.getElementById('authModal').classList.remove('open');
+window.switchAuthMode = (e) => {
+  e.preventDefault();
+  authMode = authMode === 'signin' ? 'signup' : 'signin';
+  if (authMode === 'signup') {
+    document.getElementById('authTitle').textContent = 'Create Account';
+    document.getElementById('authSub').textContent = 'Sign up to manage your GIC connection';
+    document.getElementById('authSubmitBtn').textContent = 'Create Account';
+    document.getElementById('authSwitch').innerHTML = 'Already have an account? <a href="#" onclick="switchAuthMode(event)" style="color:var(--acc);font-weight:600">Sign In</a>';
+  } else {
+    document.getElementById('authTitle').textContent = 'Sign In';
+    document.getElementById('authSub').textContent = 'Sign in to manage your GIC account';
+    document.getElementById('authSubmitBtn').textContent = 'Sign In';
+    document.getElementById('authSwitch').innerHTML = 'Don\'t have an account? <a href="#" onclick="switchAuthMode(event)" style="color:var(--acc);font-weight:600">Sign Up</a>';
+  }
+};
+window.googleSignIn = async () => {
+  const err = document.getElementById('authErr');
+  try {
+    const result = await signInWithPopup(auth, provider);
+    closeAuth();
+    const user = result.user;
+    // If admin email, redirect to dashboard
+    if (user.email === ADMIN_EMAIL) { window.location.href = 'admin-dashboard.html'; return; }
+    showToast('Welcome, ' + (user.displayName || user.email) + '!', 'success');
+  } catch(e) {
+    err.style.display = 'block';
+    err.textContent = e.code === 'auth/popup-blocked' ? 'Popup blocked. Please allow popups for this site.' : (e.message || 'Sign-in failed.');
+  }
+};
+window.emailSignIn = async () => {
+  const email = document.getElementById('authEmail').value.trim();
+  const pass  = document.getElementById('authPass').value;
+  const err   = document.getElementById('authErr');
+  const btn   = document.getElementById('authSubmitBtn');
+  if (!email || !pass) { err.style.display='block'; err.textContent='Please enter email and password.'; return; }
+  btn.textContent = '…'; btn.disabled = true;
+  try {
+    if (authMode === 'signup') {
+      await createUserWithEmailAndPassword(auth, email, pass);
+      showToast('Account created!', 'success');
+    } else {
+      await signInWithEmailAndPassword(auth, email, pass);
+      if (auth.currentUser?.email === ADMIN_EMAIL) { window.location.href = 'admin-dashboard.html'; return; }
+      showToast('Signed in!', 'success');
+    }
+    closeAuth();
+  } catch(e) {
+    const msgs = { 'auth/email-already-in-use':'Email already in use.', 'auth/wrong-password':'Wrong password.', 'auth/user-not-found':'No account found.', 'auth/weak-password':'Password too short (min 6).', 'auth/invalid-credential':'Wrong email or password.' };
+    err.style.display = 'block'; err.textContent = msgs[e.code] || e.message;
+  } finally { btn.textContent = authMode === 'signup' ? 'Create Account' : 'Sign In'; btn.disabled = false; }
+};
+
+// ── Form Submission → Firestore ────────────────────────────
+window.submitForm = async function() {
+  const name    = document.getElementById('f_name').value.trim();
+  const email   = document.getElementById('f_email').value.trim();
+  const address = document.getElementById('f_address').value.trim();
+  const pincode = document.getElementById('f_pincode').value.trim();
+  const phone   = document.getElementById('f_phone').value.trim();
+  const landmark= document.getElementById('f_landmark').value.trim();
+  const plan    = document.getElementById('f_plan').value || 'Not selected';
+  const itype   = document.getElementById('f_installType').value;
+  const btn     = document.getElementById('submitBtn');
+
+  if (!name || !address || !pincode || !phone) { showToast('Please fill in all required fields.', 'error'); return; }
+  if (phone.replace(/\D/g,'').length < 10)    { showToast('Please enter a valid phone number.', 'error'); return; }
+
+  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+  try {
+    await addDoc(collection(db, 'installations'), {
+      name, email, address, landmark, pincode, phone, plan,
+      installationType: itype,
+      status: 'Pending',
+      date: new Date().toISOString().split('T')[0],
+      createdAt: serverTimestamp(),
+      source: 'website'
+    });
+    document.getElementById('contactForm').style.display = 'none';
+    document.getElementById('successMsg').style.display  = 'block';
+    // Also WhatsApp
+    const msg = encodeURIComponent(`New GIC Broadband Installation!\nName: ${name}\nAddress: ${address}\nPincode: ${pincode}\nPhone: ${phone}\nPlan: ${plan}\nType: ${itype}`);
+    setTimeout(() => window.open(`https://wa.me/917028099480?text=${msg}`, '_blank'), 1500);
+  } catch(e) {
+    showToast('Error saving. Please try WhatsApp directly.', 'error');
+    btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i>Book Installation';
+  }
+};
+
+// expose auth to non-module context
+window._fbAuth = auth;
+window._fbSignOut = () => signOut(auth).then(() => showToast('Signed out', 'success'));
+</script>
+
+<!-- Non-module JS (theme, scrolls, pincode, etc.) -->
+<script>
+// THEME
+function toggleTheme() {
+  const html = document.documentElement;
+  const btn  = document.getElementById('themeBtn');
+  if (html.dataset.theme === 'dark') { html.dataset.theme='light'; btn.innerHTML='<i class="fas fa-sun"></i>'; }
+  else { html.dataset.theme='dark'; btn.innerHTML='<i class="fas fa-moon"></i>'; }
+  localStorage.setItem('gicTheme', html.dataset.theme);
+}
+(function(){ const t=localStorage.getItem('gicTheme'); if(t){ document.documentElement.dataset.theme=t; if(t==='light') document.getElementById('themeBtn').innerHTML='<i class="fas fa-sun"></i>'; } })();
+
+// MOBILE
+function openMobile(){ document.getElementById('mobileMenu').classList.add('open'); document.body.style.overflow='hidden'; }
+function closeMobile(){ document.getElementById('mobileMenu').classList.remove('open'); document.body.style.overflow=''; }
+
+// PLAN SELECT
+function scrollToForm(){ const t=document.getElementById('contact'); if(!t)return; const h=document.querySelector('.navbar').offsetHeight; window.scrollTo({top:t.getBoundingClientRect().top+window.pageYOffset-h,behavior:'smooth'}); }
+function selectPlan(name){ const s=document.getElementById('f_plan'); for(let i=0;i<s.options.length;i++){if(s.options[i].text===name){s.selectedIndex=i;break;}} scrollToForm(); }
+
+// PINCODE
+const validPincodes = ['431001','431002','431003','431005','431007','431008'];
+function checkPincode(){
+  const v = document.getElementById('pincodeInput').value.trim();
+  const r = document.getElementById('pincodeResult');
+  if(!v||v.length!==6||isNaN(v)){ r.className='pincode-result unavailable'; r.innerHTML='<i class="fas fa-triangle-exclamation"></i>Please enter a valid 6-digit pincode.'; return; }
+  if(validPincodes.includes(v)){ r.className='pincode-result available'; r.innerHTML=`<i class="fas fa-circle-check"></i>Great news! GIC Broadband is available at <strong>${v}</strong>. <a href="#contact" style="color:inherit;text-decoration:underline">Book now!</a>`; }
+  else{ r.className='pincode-result unavailable'; r.innerHTML=`<i class="fas fa-circle-xmark"></i>Sorry, we don't cover <strong>${v}</strong> yet. We're expanding soon!`; }
+}
+document.getElementById('pincodeInput').addEventListener('keypress', e=>{ if(e.key==='Enter') checkPincode(); });
+function fillPincode(p){ document.getElementById('pincodeInput').value=p; checkPincode(); }
+
+// AUTO DETECT (coverage section)
+function detectAndCheck(){
+  const btn = document.getElementById('autoDetectBtn');
+  const msg = document.getElementById('locationStatusMsg');
+  if(!navigator.geolocation){ msg.style.display='block'; msg.textContent='Geolocation not supported.'; return; }
+  btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Detecting…'; btn.disabled=true; msg.style.display='none';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    fetch(`https://nominatim.openstreetmap.org/reverse?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&format=json&addressdetails=1`)
+      .then(r=>r.json()).then(data=>{
+        const pc = data.address?.postcode;
+        if(pc){ document.getElementById('pincodeInput').value=pc; checkPincode(); }
+        msg.style.display='block'; msg.style.color='var(--success)';
+        msg.textContent='📍 Detected: ' + (data.address?.city||data.address?.town||'') + (pc?' – '+pc:'');
+        btn.innerHTML='<i class="fas fa-location-crosshairs"></i> Auto-Detect My Location'; btn.disabled=false;
+      }).catch(()=>{ btn.innerHTML='<i class="fas fa-location-crosshairs"></i> Auto-Detect My Location'; btn.disabled=false; });
+  }, ()=>{ btn.innerHTML='<i class="fas fa-location-crosshairs"></i> Auto-Detect My Location'; btn.disabled=false; msg.style.display='block'; msg.textContent='Location access denied. Enter pincode manually.'; });
+}
+
+// AUTO DETECT (form section)
+function detectLocation(){
+  const btn=document.getElementById('detectBtn'); const msg=document.getElementById('locationMsg');
+  if(!navigator.geolocation){ msg.style.display='block'; msg.textContent='Geolocation not supported.'; return; }
+  btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Detecting…'; btn.disabled=true; msg.style.display='none';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const lat=pos.coords.latitude, lon=pos.coords.longitude;
+    fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&addressdetails=1`)
+      .then(r=>r.json()).then(data=>{
+        const a=data.address||{};
+        const parts=[a.house_number,a.road||a.pedestrian,a.suburb||a.neighbourhood,a.village||a.town||a.city,a.state].filter(Boolean);
+        document.getElementById('f_address').value = parts.join(', ') || data.display_name || '';
+        if(a.postcode) document.getElementById('f_pincode').value=a.postcode;
+        if(!document.getElementById('f_landmark').value && (a.suburb||a.neighbourhood)) document.getElementById('f_landmark').value=a.suburb||a.neighbourhood;
+        msg.style.display='block'; msg.style.color='var(--success)';
+        msg.innerHTML=`<i class="fas fa-circle-check"></i> Location detected: ${[a.city||a.town,a.state].filter(Boolean).join(', ')}`;
+        btn.innerHTML='<i class="fas fa-location-crosshairs"></i> Auto-Detect My Location'; btn.disabled=false;
+      }).catch(()=>{ btn.innerHTML='<i class="fas fa-location-crosshairs"></i> Auto-Detect My Location'; btn.disabled=false; });
+  }, ()=>{ btn.innerHTML='<i class="fas fa-location-crosshairs"></i> Auto-Detect My Location'; btn.disabled=false; msg.style.display='block'; msg.textContent='Location access denied.'; });
+}
+
+// FAQ
+function toggleFAQ(btn){ const item=btn.closest('.faq-item'); const isOpen=item.classList.contains('open'); document.querySelectorAll('.faq-item.open').forEach(i=>i.classList.remove('open')); if(!isOpen) item.classList.add('open'); }
+
+// COUNTER
+function animateCounters(){ document.querySelectorAll('[data-target]').forEach(el=>{ const t=parseInt(el.dataset.target); const s=el.dataset.suffix||''; let c=0; const step=t/60; const ti=setInterval(()=>{ c=Math.min(c+step,t); el.textContent=(c<t?Math.floor(c):t)+s; if(c>=t)clearInterval(ti); },16); }); }
+window.addEventListener('load',()=>setTimeout(animateCounters,500));
+
+// SCROLL FADE
+const obs=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('visible');}),{threshold:0.1});
+document.querySelectorAll('.fade-in').forEach(el=>obs.observe(el));
+
+// NAVBAR SCROLL
+window.addEventListener('scroll',()=>{ const nav=document.querySelector('.navbar'); nav.style.background=window.scrollY>50?(document.documentElement.dataset.theme==='light'?'rgba(240,240,255,0.95)':'rgba(8,8,18,0.95)'):'' });
+
+// TOAST
+function showToast(msg,type=''){ const t=document.getElementById('toast'); t.textContent=msg; t.className='toast '+(type==='success'?'success':type==='error'?'error':'')+' show'; setTimeout(()=>t.classList.remove('show'),3000); }
+window.showToast = showToast;
+</script>
+</body>
+</html>
